@@ -162,10 +162,10 @@ function PlatformMatrix() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "inline-block h-3.5 w-3.5 rounded-full",
-                        state === "Shipped" && "bg-fg",
-                        state === "In store review" && "border-[2.5px] border-fg",
-                        state === "Not a target" && "h-px w-3 rounded-none bg-line",
+                        "inline-block",
+                        state === "Shipped" && "h-3.5 w-3.5 rounded-full bg-fg",
+                        state === "In store review" && "h-3.5 w-3.5 rounded-full border-[2.5px] border-fg",
+                        state === "Not a target" && "h-px w-3 bg-line",
                       )}
                     />
                     <span className="sr-only">{state}</span>
@@ -376,9 +376,13 @@ export function Projects() {
                 r.shows.map((s, ci) => (
                   <div
                     key={s.title}
+                    // A fading-out block stays visible until its transition ends; inert keeps its links out of reach meanwhile.
+                    {...(ri === pos.row && ci === col ? {} : { inert: "" })}
                     className={cn(
                       "transition-[opacity,visibility] duration-300 [grid-area:1/1]",
-                      ri === pos.row && ci === col ? "visible opacity-100" : "invisible opacity-0",
+                      ri === pos.row && ci === col
+                        ? "visible opacity-100"
+                        : "pointer-events-none invisible opacity-0",
                     )}
                   >
                     <Details show={s} />
