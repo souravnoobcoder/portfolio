@@ -205,10 +205,12 @@ function PlatformMatrix() {
           <span className="h-3 w-3 rounded-full bg-fg" />
           Shipped
         </span>
-        <span className="inline-flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full border-[2.5px] border-fg" />
-          In store review
-        </span>
+        {projects.some((p) => p.inReview?.length) ? (
+          <span className="inline-flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full border-[2.5px] border-fg" />
+            In store review
+          </span>
+        ) : null}
       </p>
     </>
   );
@@ -216,8 +218,7 @@ function PlatformMatrix() {
 
 /**
  * The page's centrepiece: a TV screen you can drive. A billboard for the
- * selected title sits above fixed-focus rows: the green frame stays in the
- * first slot and the row slides under it, the way RokuFocus does on a real set.
+ * selected title sits above rows of titles that a green focus frame moves along.
  */
 export function Projects() {
   const [pos, setPos] = useState<Position>({ row: 0, cols: rows.map((_, i) => (i === 0 ? 1 : 0)) });
