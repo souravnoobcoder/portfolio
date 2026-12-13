@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Shared cover kit: the site's screen black, one hue per title, Roboto, chunky strokes that survive a 480px-wide billboard. */
+      :root {
+        --ground: #0b0c0e;
+        --ink: #f0f0ee;
+        --dim: #8f908c;
+        --panel: #17181b;
+        --line: #2e3035;
+        --hue: #f472b6;
+        --focus: #3ddc84;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Roboto", sans-serif; color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 34% 42%, color-mix(in srgb, var(--hue) 20%, transparent), transparent 70%); }
+
+      .row { position: absolute; left: 150px; display: flex; gap: 32px; }
+      #rf-row-a { top: 250px; }
+      #rf-row-b { top: 610px; }
+      .tile {
+        width: 430px; height: 242px; border-radius: 14px; flex: none;
+        --t: var(--hue);
+        position: relative; overflow: hidden;
+        background:
+          radial-gradient(120% 90% at 85% 0%, color-mix(in srgb, var(--t) 55%, transparent), transparent 60%),
+          linear-gradient(160deg, color-mix(in srgb, var(--t) 34%, var(--panel)), color-mix(in srgb, var(--t) 10%, var(--panel)));
+        border: 3px solid color-mix(in srgb, var(--t) 55%, transparent);
+        display: flex; align-items: flex-end; padding: 22px 26px;
+        font-size: 64px; font-weight: 900; color: color-mix(in srgb, var(--t) 60%, var(--ink));
+      }
+      /* poster art: a sun and a ridge line, shifted per tile so the row reads as different titles */
+      .tile::before { content: ""; position: absolute; right: 54px; top: 40px; width: 84px; height: 84px; border-radius: 50%; background: color-mix(in srgb, var(--t) 75%, var(--ink)); opacity: 0.55; }
+      .tile::after { content: ""; position: absolute; left: -20px; right: -20px; bottom: -70px; height: 190px; background: color-mix(in srgb, var(--t) 30%, #000); opacity: 0.55; clip-path: polygon(0 60%, 18% 30%, 34% 52%, 55% 8%, 74% 46%, 88% 26%, 100% 50%, 100% 100%, 0 100%); }
+      .tile:nth-child(even)::before { right: auto; left: 60px; top: 34px; width: 64px; height: 64px; }
+      .tile:nth-child(3n)::after { clip-path: polygon(0 40%, 22% 62%, 40% 20%, 60% 55%, 80% 12%, 100% 44%, 100% 100%, 0 100%); }
+      .tile b { position: relative; z-index: 1; }
+      #rf-row-b .tile { --t: #c084fc; }
+      #rf-frame {
+        position: absolute; left: 132px; top: 232px; width: 466px; height: 278px; border-radius: 24px;
+        border: 8px solid var(--focus); box-shadow: 0 0 60px -8px color-mix(in srgb, var(--focus) 70%, transparent);
+      }
+      .edge { position: absolute; top: 0; bottom: 0; right: 0; width: 520px; background: linear-gradient(90deg, transparent, var(--ground) 85%); }
+      .edge-left { position: absolute; top: 0; bottom: 0; left: 0; width: 126px; background: linear-gradient(90deg, var(--ground) 55%, transparent); }
+      .label { position: absolute; left: 150px; font-size: 40px; font-weight: 700; color: var(--ink); }
+      #rf-label-a { top: 170px; }
+      #rf-label-b { top: 530px; color: var(--dim); }
+
+      /* remote D-pad, bottom right */
+      #rf-pad { position: absolute; right: 150px; bottom: 110px; width: 230px; height: 230px; border-radius: 50%; background: var(--panel); border: 4px solid var(--line); }
+      #rf-pad span { position: absolute; width: 0; height: 0; border: 22px solid transparent; opacity: 0.35; }
+      #rf-pad .hub { left: 83px; top: 83px; width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--line); opacity: 1; }
+      #rf-key-right { right: 12px; top: 93px; border-left-color: var(--ink) !important; border-left-width: 30px !important; }
+      #rf-key-left { left: 12px; top: 93px; border-right-color: var(--ink) !important; border-right-width: 30px !important; }
+      #rf-key-up { top: 12px; left: 93px; border-bottom-color: var(--ink) !important; border-bottom-width: 30px !important; }
+      #rf-key-down { bottom: 12px; left: 93px; border-top-color: var(--ink) !important; border-top-width: 30px !important; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0" data-layout-allow-overflow>
+        <div class="glow"></div>
+        <div id="rf-rows">
+          <div id="rf-label-a" class="label">Continue watching</div>
+          <div id="rf-row-a" class="row">
+            <div class="tile"><b>1</b></div><div class="tile"><b>2</b></div><div class="tile"><b>3</b></div><div class="tile"><b>4</b></div>
+            <div class="tile"><b>5</b></div><div class="tile"><b>6</b></div><div class="tile"><b>7</b></div><div class="tile"><b>8</b></div>
+          </div>
+          <div id="rf-label-b" class="label">Trending</div>
+          <div id="rf-row-b" class="row">
+            <div class="tile"><b>1</b></div><div class="tile"><b>2</b></div><div class="tile"><b>3</b></div><div class="tile"><b>4</b></div>
+            <div class="tile"><b>5</b></div><div class="tile"><b>6</b></div>
+          </div>
+        </div>
+        <div class="edge" data-layout-allow-occlusion></div>
+        <div class="edge-left" data-layout-allow-occlusion></div>
+        <div id="rf-frame"></div>
+        <div id="rf-pad">
+          <span class="hub"></span>
+          <span id="rf-key-up"></span><span id="rf-key-right"></span><span id="rf-key-down"></span><span id="rf-key-left"></span>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const STEP = 462; // tile width + gap
+      const ROW = 360; // distance between the two rows
+      const a = gsap.utils.toArray("#rf-row-a .tile");
+      const b = gsap.utils.toArray("#rf-row-b .tile");
+      gsap.set([a, b], { opacity: 0.45 });
+      gsap.set(a[0], { opacity: 1 });
+
+      // The frame never moves: each press slides the row under it and lights the tile that lands in the slot.
+      const press = (key, at) =>
+        tl.fromTo(key, { opacity: 0.35, scale: 1 }, { opacity: 1, scale: 1.25, duration: 0.07, ease: "power2.out" }, at)
+          .to(key, { opacity: 0.35, scale: 1, duration: 0.22, ease: "power2.out" }, at + 0.07)
+          .fromTo("#rf-frame", { scale: 1 }, { scale: 0.975, duration: 0.07, ease: "power2.out" }, at)
+          .to("#rf-frame", { scale: 1, duration: 0.14, ease: "power3.out" }, at + 0.07);
+      const slide = (row, tiles, from, to, at, dur = 0.34) =>
+        tl.to(row, { x: -to * STEP, duration: dur, ease: "expo.out" }, at)
+          .to(tiles[from], { opacity: 0.45, duration: 0.15 }, at)
+          .to(tiles[to], { opacity: 1, duration: 0.15 }, at + 0.05);
+
+      // key repeat: the gaps shorten the longer the key is held
+      const rights = [0.6, 1.15, 1.6, 1.95, 2.22, 2.46, 2.68];
+      rights.forEach((t, i) => { press("#rf-key-right", t); slide("#rf-row-a", a, i, i + 1, t, i > 2 ? 0.24 : 0.34); });
+      // one more press on the last tile wraps around to the first
+      press("#rf-key-right", 3.3); slide("#rf-row-a", a, 7, 0, 3.3, 0.7);
+
+      // down: the rows slide up under the frame
+      press("#rf-key-down", 4.3);
+      tl.to("#rf-rows", { y: -ROW, duration: 0.42, ease: "expo.out" }, 4.3)
+        .to(a[0], { opacity: 0.45, duration: 0.15 }, 4.3).to(b[0], { opacity: 1, duration: 0.15 }, 4.35)
+        .to("#rf-label-a", { opacity: 0, duration: 0.2 }, 4.3).to("#rf-label-b", { color: "#f0f0ee", duration: 0.2 }, 4.3);
+      press("#rf-key-right", 4.95); slide("#rf-row-b", b, 0, 1, 4.95);
+      press("#rf-key-right", 5.4); slide("#rf-row-b", b, 1, 2, 5.4);
+      press("#rf-key-left", 5.95); slide("#rf-row-b", b, 2, 1, 5.95);
+      press("#rf-key-left", 6.35); slide("#rf-row-b", b, 1, 0, 6.35);
+      // up: back where the loop started
+      press("#rf-key-up", 6.95);
+      tl.to("#rf-rows", { y: 0, duration: 0.42, ease: "expo.out" }, 6.95)
+        .to(b[0], { opacity: 0.45, duration: 0.15 }, 6.95).to(a[0], { opacity: 1, duration: 0.15 }, 7.0)
+        .to("#rf-label-a", { opacity: 1, duration: 0.2 }, 6.95).to("#rf-label-b", { color: "#8f908c", duration: 0.2 }, 6.95);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

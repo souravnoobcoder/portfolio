@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0c0e;
+        --ink: #f0f0ee;
+        --dim: #8f908c;
+        --panel: #17181b;
+        --line: #2e3035;
+        --hue: #e2e8f0;
+        --focus: #3ddc84;
+        --mono: "JetBrains Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Roboto", sans-serif; color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(55% 55% at 50% 50%, color-mix(in srgb, var(--hue) 9%, transparent), transparent 72%); }
+
+      /* phone */
+      #adb-phone { position: absolute; left: 210px; top: 170px; width: 370px; height: 740px; border-radius: 60px; border: 8px solid var(--line); background: var(--panel); }
+      #adb-screen { position: absolute; inset: 22px; border-radius: 40px; background: var(--ground); border: 5px solid transparent; }
+      #adb-screen-rec { position: absolute; inset: 22px; border-radius: 40px; border: 5px solid var(--hue); opacity: 0; }
+      #adb-notch { position: absolute; left: 145px; top: 40px; width: 64px; height: 14px; border-radius: 7px; background: var(--line); }
+      #adb-phone-dot { position: absolute; left: 52px; top: 36px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--hue); opacity: 0; }
+      #adb-phone-dot i { position: absolute; inset: 2px; border-radius: 50%; background: var(--hue); }
+      .icon { position: absolute; width: 112px; height: 112px; border-radius: 28px; background: color-mix(in srgb, var(--hue) 14%, var(--panel)); border: 4px solid var(--line); }
+      .icon::after { content: ""; position: absolute; left: 30px; top: 30px; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--hue) 22%, var(--panel)); }
+      #adb-i1 { left: 61px; top: 120px; } #adb-i2 { left: 197px; top: 120px; }
+      #adb-i3 { left: 61px; top: 270px; } #adb-i4 { left: 197px; top: 270px; }
+      #adb-i5 { left: 61px; top: 420px; }
+      #adb-slot { position: absolute; left: 197px; top: 420px; width: 112px; height: 112px; border-radius: 28px; border: 4px dashed var(--line); }
+      #adb-new { position: absolute; left: 197px; top: 420px; width: 112px; height: 112px; border-radius: 28px; background: var(--hue); box-shadow: 0 0 50px -6px color-mix(in srgb, var(--hue) 70%, transparent); opacity: 0; }
+      #adb-new::after { content: ""; position: absolute; left: 28px; top: 28px; width: 48px; height: 48px; border-radius: 50%; border: 9px solid var(--ground); }
+      #adb-home { position: absolute; left: 125px; bottom: 44px; width: 104px; height: 10px; border-radius: 5px; background: var(--line); }
+
+      /* link */
+      #adb-link { position: absolute; left: 580px; top: 530px; width: 270px; height: 20px; }
+      #adb-dash { position: absolute; left: 14px; right: 14px; top: 4px; height: 12px; background: repeating-linear-gradient(90deg, var(--dim) 0 22px, transparent 22px 38px); }
+      #adb-solid { position: absolute; left: 14px; right: 14px; top: 4px; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--hue) 55%, var(--ground)); transform-origin: left center; }
+      .end { position: absolute; top: -8px; width: 36px; height: 36px; border-radius: 50%; border: 5px solid var(--dim); background: var(--ground); }
+      .end i { position: absolute; inset: 3px; border-radius: 50%; background: var(--hue); }
+      #adb-end-a { left: -6px; } #adb-end-b { right: -6px; }
+      .packet { position: absolute; left: 0; top: 0; width: 48px; height: 20px; border-radius: 10px; background: var(--hue); box-shadow: 0 0 24px color-mix(in srgb, var(--hue) 80%, transparent); opacity: 0; }
+
+      /* dashboard window */
+      #adb-win { position: absolute; left: 850px; top: 170px; width: 860px; height: 740px; border-radius: 28px; border: 6px solid var(--line); background: var(--panel); overflow: hidden; }
+      #adb-bar { position: absolute; left: 0; right: 0; top: 0; height: 104px; border-bottom: 4px solid var(--line); }
+      .wdot { position: absolute; top: 40px; width: 26px; height: 26px; border-radius: 50%; border: 5px solid var(--line); }
+      #adb-wd1 { left: 40px; } #adb-wd2 { left: 80px; } #adb-wd3 { left: 120px; }
+      #adb-pill { position: absolute; right: 36px; top: 18px; width: 268px; height: 66px; }
+      #adb-pill span { position: absolute; inset: 0; border-radius: 33px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 700; }
+      #adb-pill-off { border: 4px solid var(--line); color: var(--dim); }
+      #adb-pill-on { background: var(--hue); color: var(--ground); opacity: 0; }
+
+      #adb-pair { position: absolute; left: 50px; top: 140px; display: flex; align-items: center; gap: 14px; }
+      #adb-pair-label { font-size: 40px; font-weight: 700; color: var(--dim); width: 196px; }
+      .box { position: relative; width: 74px; height: 92px; border-radius: 14px; border: 4px solid var(--line); background: var(--ground); font-family: var(--mono); font-size: 52px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+      .box b { opacity: 0; }
+
+      #adb-term { position: absolute; left: 50px; right: 50px; top: 268px; height: 250px; border-radius: 18px; background: var(--ground); border: 4px solid var(--line); font-family: var(--mono); font-size: 44px; font-weight: 700; }
+      #adb-prompt { position: absolute; left: 36px; top: 32px; line-height: 60px; color: var(--dim); }
+      #adb-cmd { position: absolute; left: calc(36px + 2ch); top: 32px; line-height: 60px; white-space: nowrap; color: var(--ink); }
+      #adb-cursor { position: absolute; left: calc(36px + 2ch); top: 36px; width: 1ch; height: 52px; background: var(--hue); }
+      #adb-bar-track { position: absolute; left: 36px; right: 36px; top: 124px; height: 22px; border-radius: 11px; background: var(--line); }
+      #adb-bar-fill { position: absolute; inset: 0; border-radius: 11px; background: var(--hue); transform-origin: left center; }
+      #adb-ok { position: absolute; left: 36px; top: 162px; line-height: 60px; color: var(--hue); opacity: 0; }
+
+      #adb-rec { position: absolute; left: 50px; top: 562px; display: flex; align-items: center; gap: 32px; }
+      #adb-rec-btn { position: relative; width: 120px; height: 120px; border-radius: 50%; border: 6px solid var(--line); background: var(--ground); }
+      #adb-rec-ring { position: absolute; left: 29px; top: 29px; width: 50px; height: 50px; border-radius: 50%; border: 6px solid var(--hue); }
+      #adb-rec-ring i { position: absolute; inset: 3px; border-radius: 50%; background: var(--hue); }
+      #adb-rec-text { position: relative; width: 130px; height: 60px; font-size: 44px; font-weight: 700; }
+      #adb-rec-text span { position: absolute; left: 0; top: 0; line-height: 60px; }
+      #adb-rec-idle { color: var(--dim); }
+      #adb-rec-live { color: var(--hue); opacity: 0; }
+      #adb-timer { position: relative; width: 140px; height: 60px; font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--ink); }
+      #adb-timer span { position: absolute; left: 0; top: 0; line-height: 60px; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0" data-layout-allow-overflow>
+        <div class="glow"></div>
+
+        <div id="adb-phone">
+          <div id="adb-screen"></div>
+          <div id="adb-screen-rec"></div>
+          <div id="adb-notch"></div>
+          <div id="adb-phone-dot"><i id="adb-phone-dot-fill"></i></div>
+          <div id="adb-i1" class="icon"></div><div id="adb-i2" class="icon"></div>
+          <div id="adb-i3" class="icon"></div><div id="adb-i4" class="icon"></div>
+          <div id="adb-i5" class="icon"></div>
+          <div id="adb-slot"></div>
+          <div id="adb-new"></div>
+          <div id="adb-home"></div>
+        </div>
+
+        <div id="adb-link">
+          <div id="adb-dash"></div>
+          <div id="adb-solid"></div>
+          <div id="adb-pk1" class="packet"></div><div id="adb-pk2" class="packet"></div><div id="adb-pk3" class="packet"></div>
+          <div id="adb-end-a" class="end"><i></i></div>
+          <div id="adb-end-b" class="end"><i></i></div>
+        </div>
+
+        <div id="adb-win">
+          <div id="adb-bar">
+            <span id="adb-wd1" class="wdot"></span><span id="adb-wd2" class="wdot"></span><span id="adb-wd3" class="wdot"></span>
+            <div id="adb-pill"><span id="adb-pill-off">Not paired</span><span id="adb-pill-on">Paired</span></div>
+          </div>
+          <div id="adb-pair">
+            <div id="adb-pair-label">Pair code</div>
+            <div class="box"><b>4</b></div><div class="box"><b>8</b></div><div class="box"><b>2</b></div>
+            <div class="box"><b>9</b></div><div class="box"><b>1</b></div><div class="box"><b>7</b></div>
+          </div>
+          <div id="adb-term">
+            <div id="adb-prompt">$</div>
+            <div id="adb-out">
+              <div id="adb-cmd">adb install app.apk</div>
+              <div id="adb-bar-track"><div id="adb-bar-fill"></div></div>
+              <div id="adb-ok">Success</div>
+            </div>
+            <div id="adb-cursor"></div>
+          </div>
+          <div id="adb-rec">
+            <div id="adb-rec-btn"><div id="adb-rec-ring"><i id="adb-rec-fill"></i></div></div>
+            <div id="adb-rec-text"><span id="adb-rec-idle">Record</span><span id="adb-rec-live">REC</span></div>
+            <div id="adb-timer"><span id="adb-t0">0:00</span><span id="adb-t1">0:01</span><span id="adb-t2">0:02</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const HUE = "#e2e8f0", LINE = "#2e3035", DIM = "#8f908c";
+      const CHARS = 19; // "adb install app.apk"
+      const boxes = gsap.utils.toArray("#adb-pair .box");
+      const digits = gsap.utils.toArray("#adb-pair .box b");
+      const ends = gsap.utils.toArray("#adb-link .end i");
+      const packets = gsap.utils.toArray("#adb-link .packet");
+
+      gsap.set("#adb-solid", { scaleX: 0 });
+      gsap.set(ends, { scale: 0 });
+      gsap.set(digits, { y: 18 });
+      gsap.set("#adb-cmd", { clipPath: "inset(0% 100% 0% 0%)" });
+      gsap.set("#adb-bar-track", { opacity: 0 });
+      gsap.set("#adb-bar-fill", { scaleX: 0 });
+      gsap.set("#adb-new", { scale: 0.4 });
+      gsap.set(["#adb-rec-fill", "#adb-phone-dot-fill"], { scale: 0 });
+      gsap.set(packets, { x: 230 });
+
+      // 1. pairing: six digits typed, then the dashed link draws solid
+      digits.forEach((d, i) => {
+        const at = 0.4 + i * 0.12;
+        tl.to(d, { opacity: 1, y: 0, duration: 0.3, ease: "expo.out" }, at)
+          .to(boxes[i], { borderColor: HUE, duration: 0.12 }, at)
+          .to(boxes[i], { borderColor: DIM, duration: 0.3 }, at + 0.14);
+      });
+      tl.to("#adb-solid", { scaleX: 1, duration: 0.5, ease: "expo.out" }, 1.2)
+        .to("#adb-dash", { opacity: 0, duration: 0.2 }, 1.2)
+        .to(ends, { scale: 1, duration: 0.3, ease: "expo.out", stagger: 0.18 }, 1.2)
+        .to(".end", { borderColor: HUE, duration: 0.2 }, 1.2)
+        .to("#adb-phone", { borderColor: "#9a9ea4", duration: 0.35 }, 1.25)
+        .to("#adb-pill-off", { opacity: 0, duration: 0.15 }, 1.35)
+        .fromTo("#adb-pill-on", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 1.38);
+
+      // 2. install: the command types out, Enter, bytes cross the link, the icon lands on the phone
+      tl.to("#adb-cmd", { clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, ease: `steps(${CHARS})` }, 1.95)
+        .to("#adb-cursor", { xPercent: CHARS * 100, duration: 0.95, ease: `steps(${CHARS})` }, 1.95)
+        .to("#adb-bar-track", { opacity: 1, duration: 0.15 }, 3.05)
+        .to("#adb-cursor", { opacity: 0, duration: 0.1 }, 3.05)
+        .to("#adb-bar-fill", { scaleX: 1, duration: 1.05, ease: "power2.inOut" }, 3.1);
+      packets.forEach((p, i) => {
+        const at = 3.12 + i * 0.3;
+        tl.to(p, { opacity: 1, duration: 0.08 }, at)
+          .to(p, { x: 0, duration: 0.42, ease: "power1.in" }, at)
+          .to(p, { opacity: 0, duration: 0.08 }, at + 0.36)
+          .set(p, { x: 230 }, at + 0.45);
+      });
+      tl.to("#adb-ok", { opacity: 1, duration: 0.2 }, 4.2)
+        .to("#adb-new", { opacity: 1, scale: 1, duration: 0.55, ease: "expo.out" }, 4.18)
+        .to("#adb-slot", { opacity: 0, duration: 0.15 }, 4.18);
+
+      // 3. record: press, ring fills, timer ticks, phone shows it is being captured
+      const press = (at, rest) =>
+        tl.to("#adb-rec-btn", { scale: 0.9, borderColor: HUE, duration: 0.08, ease: "power2.out" }, at)
+          .to("#adb-rec-btn", { scale: 1, borderColor: rest, duration: 0.25, ease: "power3.out" }, at + 0.08);
+      press(4.75, HUE);
+      tl.to("#adb-rec-fill", { scale: 1, duration: 0.4, ease: "expo.out" }, 4.8)
+        .to("#adb-rec-idle", { opacity: 0, duration: 0.12 }, 4.8)
+        .to("#adb-rec-live", { opacity: 1, duration: 0.15 }, 4.82)
+        .to("#adb-t0", { opacity: 1, duration: 0.12 }, 4.85)
+        .to(["#adb-screen-rec", "#adb-phone-dot"], { opacity: 1, duration: 0.25 }, 4.85)
+        .to("#adb-phone-dot-fill", { scale: 1, duration: 0.4, ease: "expo.out" }, 4.9)
+        .set("#adb-t0", { opacity: 0 }, 5.6).set("#adb-t1", { opacity: 1 }, 5.6)
+        .set("#adb-t1", { opacity: 0 }, 6.35).set("#adb-t2", { opacity: 1 }, 6.35);
+
+      // 4. stop and clear back to the unpaired start
+      press(7.0, LINE);
+      tl.to(["#adb-rec-fill", "#adb-phone-dot-fill"], { scale: 0, duration: 0.25, ease: "power3.in" }, 7.05)
+        .to(["#adb-rec-live", "#adb-t2", "#adb-screen-rec", "#adb-phone-dot"], { opacity: 0, duration: 0.2 }, 7.05)
+        .to("#adb-rec-idle", { opacity: 1, duration: 0.2 }, 7.1)
+        .to(digits.slice().reverse(), { opacity: 0, y: 18, duration: 0.18, stagger: 0.03, ease: "power3.in" }, 7.1)
+        .to(boxes, { borderColor: LINE, duration: 0.25 }, 7.1)
+        .to("#adb-solid", { scaleX: 0, duration: 0.3, ease: "power3.in" }, 7.15)
+        .to(ends, { scale: 0, duration: 0.2, ease: "power3.in" }, 7.15)
+        .to(".end", { borderColor: DIM, duration: 0.2 }, 7.15)
+        .to("#adb-dash", { opacity: 1, duration: 0.2 }, 7.3)
+        .to("#adb-phone", { borderColor: LINE, duration: 0.3 }, 7.15)
+        .to("#adb-pill-on", { opacity: 0, duration: 0.15 }, 7.15)
+        .to("#adb-pill-off", { opacity: 1, duration: 0.2 }, 7.2)
+        .to("#adb-out", { opacity: 0, duration: 0.2 }, 7.1)
+        .to("#adb-new", { opacity: 0, scale: 0.4, duration: 0.25, ease: "power3.in" }, 7.1)
+        .to("#adb-slot", { opacity: 1, duration: 0.2 }, 7.25)
+        .set("#adb-cmd", { clipPath: "inset(0% 100% 0% 0%)" }, 7.35)
+        .set("#adb-bar-track", { opacity: 0 }, 7.35)
+        .set("#adb-bar-fill", { scaleX: 0 }, 7.35)
+        .set("#adb-ok", { opacity: 0 }, 7.35)
+        .set("#adb-cursor", { xPercent: 0 }, 7.35)
+        .to("#adb-out", { opacity: 1, duration: 0.05 }, 7.4)
+        .to("#adb-cursor", { opacity: 1, duration: 0.15 }, 7.4);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

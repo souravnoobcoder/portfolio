@@ -1,4 +1,4 @@
-import { Fragment, useId, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
+import { Fragment, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, Github } from "lucide-react";
 import { openSource, platforms, projects } from "../data/profile";
@@ -46,6 +46,16 @@ const rows: Row[] = [
     })),
   },
 ];
+
+const poster = (cover: string) => `/img/${cover}.jpg`;
+
+// The billboard is hidden below sm, so the clip is only fetched where it shows and motion is welcome.
+const clipQuery = "(min-width: 640px) and (prefers-reduced-motion: no-preference)";
+const watchClipQuery = (onChange: () => void) => {
+  const mq = window.matchMedia(clipQuery);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
 
 const rowSizes = rows.map((r) => r.shows.length);
 
@@ -204,6 +214,7 @@ function PlatformMatrix() {
 export function Projects() {
   const [pos, setPos] = useState<Position>({ row: 0, cols: rows.map(() => 0) });
   const [log, setLog] = useState<string | null>(null);
+  const playClip = useSyncExternalStore(watchClipQuery, () => window.matchMedia(clipQuery).matches);
   const tabs = useRef<(HTMLButtonElement | null)[][]>(rows.map(() => []));
   const touch = useRef<{ x: number; y: number } | null>(null);
   const baseId = useId();
@@ -321,7 +332,7 @@ export function Projects() {
                         >
                           <span className="block aspect-video overflow-hidden rounded-[5px] bg-surface">
                             <img
-                              src={s.cover}
+                              src={poster(s.cover)}
                               alt=""
                               className={cn(
                                 "h-full w-full object-cover transition-opacity duration-300",
@@ -352,22 +363,41 @@ export function Projects() {
             aria-labelledby={tabId(pos.row, col)}
             className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,40%)] lg:items-center"
           >
-            <div className="relative hidden aspect-video overflow-hidden sm:block lg:order-last">
+            {/* Video black never matches the panel exactly, so the clip's top and bottom edges are faded out. */}
+            <div className="relative hidden aspect-video overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)] sm:block lg:order-last">
               <AnimatePresence initial={false}>
-                <motion.img
-                  key={selected.cover}
-                  src={selected.cover}
-                  alt=""
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.35 }}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
+                {playClip ? (
+                  <motion.video
+                    key={selected.cover}
+                    src={`/video/${selected.cover}.mp4`}
+                    poster={poster(selected.cover)}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                ) : (
+                  <motion.img
+                    key={selected.cover}
+                    src={poster(selected.cover)}
+                    alt=""
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
               </AnimatePresence>
               <span
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent lg:bg-gradient-to-r"
+                className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent lg:via-20% lg:bg-gradient-to-r"
               />
             </div>
             {/* Every title's details share one grid cell, so the billboard keeps the tallest height and the rows below never move. */}

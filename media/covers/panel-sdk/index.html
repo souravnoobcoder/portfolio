@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0c0e;
+        --ink: #f0f0ee;
+        --dim: #8f908c;
+        --panel: #17181b;
+        --line: #2e3035;
+        --hue: #38bdf8;
+        --focus: #3ddc84;
+        --chalk: color-mix(in srgb, color-mix(in srgb, var(--hue) 35%, var(--ink)) 42%, transparent);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Roboto", sans-serif; color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(55% 55% at 50% 50%, color-mix(in srgb, var(--hue) 14%, transparent), transparent 72%); }
+
+      #ps-screen {
+        position: absolute; left: 200px; top: 112px; width: 1520px; height: 855px;
+        border-radius: 26px; border: 6px solid var(--line); background: #060708; overflow: hidden;
+      }
+      #ps-pic { position: absolute; left: 0; top: 0; width: 1508px; height: 843px; border-radius: 18px; overflow: hidden; transform-origin: 0 0; }
+      #ps-field {
+        position: absolute; left: 0; top: 0; width: 1900px; height: 843px;
+        background: repeating-linear-gradient(90deg,
+          color-mix(in srgb, var(--hue) 20%, #0d1013) 0 190px,
+          color-mix(in srgb, var(--hue) 27%, #0d1013) 190px 380px);
+      }
+      .chalk { position: absolute; border: 6px solid var(--chalk); }
+      #ps-touch { left: 60px; top: 90px; right: 60px; bottom: 90px; }
+      #ps-half { left: 947px; top: 90px; width: 6px; bottom: 90px; border: none; background: var(--chalk); }
+      #ps-circle { left: 830px; top: 301px; width: 240px; height: 240px; border-radius: 50%; }
+      #ps-box-l { left: 60px; top: 236px; width: 250px; height: 370px; }
+      #ps-box-r { right: 60px; top: 236px; width: 250px; height: 370px; }
+      .pl { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 5px solid rgba(0,0,0,0.35); }
+      .pl.home { background: color-mix(in srgb, var(--hue) 70%, var(--ink)); }
+      .pl.away { background: var(--dim); }
+      #ps-ball { position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--ink); box-shadow: 0 6px 10px rgba(0,0,0,0.5); }
+
+      .shade-top { position: absolute; left: 0; right: 0; top: 0; height: 200px; background: linear-gradient(180deg, rgba(0,0,0,0.55), transparent); }
+      .shade-bot { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; background: linear-gradient(0deg, rgba(0,0,0,0.75), transparent); }
+      #ps-live { position: absolute; left: 44px; top: 40px; padding: 6px 20px; border-radius: 12px; background: var(--hue); color: var(--ground); font-size: 60px; font-weight: 900; letter-spacing: 2px; line-height: 1.1; }
+      #ps-pause { position: absolute; left: 52px; bottom: 50px; width: 52px; height: 60px; }
+      #ps-pause::before, #ps-pause::after { content: ""; position: absolute; top: 0; width: 17px; height: 60px; border-radius: 4px; background: var(--ink); }
+      #ps-pause::before { left: 0; } #ps-pause::after { right: 0; }
+      #ps-track { position: absolute; left: 150px; right: 330px; bottom: 72px; height: 16px; border-radius: 8px; background: rgba(240,240,238,0.22); }
+      #ps-fill { position: absolute; inset: 0; border-radius: 8px; background: var(--hue); transform-origin: 0 50%; }
+      #ps-thumb { position: absolute; left: -18px; top: -10px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); }
+      #ps-pill { position: absolute; right: 52px; bottom: 44px; padding: 10px 34px; border-radius: 44px; background: rgba(240,240,238,0.14); font-size: 48px; font-weight: 700; line-height: 1.2; }
+      #ps-pill-focus { position: absolute; inset: -16px; border-radius: 56px; border: 8px solid var(--focus); box-shadow: 0 0 40px -6px color-mix(in srgb, var(--focus) 70%, transparent); }
+
+      #ps-info { position: absolute; left: 32px; top: 600px; width: 930px; }
+      #ps-info b { display: block; font-size: 56px; font-weight: 700; line-height: 1.1; }
+      #ps-info span { display: block; margin-top: 14px; font-size: 40px; color: var(--dim); }
+      #ps-info i { font-style: normal; color: var(--hue); font-weight: 700; }
+      #ps-panel {
+        position: absolute; right: 28px; top: 28px; bottom: 28px; width: 490px; border-radius: 20px;
+        background: color-mix(in srgb, var(--hue) 7%, var(--panel)); border: 4px solid var(--line);
+      }
+      #ps-ptitle { position: absolute; left: 32px; top: 30px; font-size: 48px; font-weight: 700; }
+      .row { position: absolute; left: 32px; width: 422px; height: 136px; padding: 0 14px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+      #ps-r-score { top: 120px; flex-direction: row; align-items: center; justify-content: space-between; }
+      #ps-r-poss { top: 270px; }
+      #ps-r-shots { top: 420px; }
+      #ps-r-detail { top: 570px; }
+      .team { font-size: 40px; color: var(--dim); font-weight: 500; }
+      .goals { font-size: 76px; font-weight: 900; line-height: 1; }
+      .sep { font-size: 56px; color: var(--dim); }
+      .stat { display: flex; justify-content: space-between; align-items: baseline; font-size: 40px; line-height: 1; }
+      .stat span { color: var(--dim); font-weight: 500; }
+      .stat b { font-weight: 700; }
+      .bar { position: relative; height: 16px; border-radius: 8px; background: #3a3c42; overflow: hidden; }
+      .bar i { position: absolute; inset: 0; border-radius: 8px; background: var(--hue); transform-origin: 0 50%; }
+
+      #ps-focus { position: absolute; left: 22px; top: 120px; width: 442px; height: 136px; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--focus) 60%, transparent)); }
+      #ps-focus .cap { position: absolute; left: 0; right: 0; height: 40px; border: 8px solid var(--focus); }
+      #ps-f-top { top: 0; border-bottom: none !important; border-radius: 22px 22px 0 0; }
+      #ps-f-bot { top: 96px; border-top: none !important; border-radius: 0 0 22px 22px; }
+      #ps-focus .side { position: absolute; top: 38px; width: 8px; height: 60px; background: var(--focus); transform-origin: 50% 0; }
+      #ps-f-l { left: 0; } #ps-f-r { right: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0" data-layout-allow-overflow>
+        <div class="glow"></div>
+        <div id="ps-screen" data-layout-allow-overflow>
+          <div id="ps-pic">
+            <div id="ps-field">
+              <div id="ps-touch" class="chalk"></div>
+              <div id="ps-half" class="chalk"></div>
+              <div id="ps-circle" class="chalk"></div>
+              <div id="ps-box-l" class="chalk"></div>
+              <div id="ps-box-r" class="chalk"></div>
+              <div class="pl home" style="left:740px;top:470px"></div>
+              <div class="pl home" style="left:1010px;top:320px"></div>
+              <div class="pl home" style="left:1250px;top:520px"></div>
+              <div class="pl home" style="left:1070px;top:620px"></div>
+              <div class="pl home" style="left:870px;top:350px"></div>
+              <div class="pl away" style="left:930px;top:530px"></div>
+              <div class="pl away" style="left:1160px;top:410px"></div>
+              <div class="pl away" style="left:1320px;top:300px"></div>
+              <div class="pl away" style="left:1190px;top:660px"></div>
+              <div id="ps-ball"></div>
+            </div>
+            <div class="shade-top"></div>
+            <div class="shade-bot"></div>
+            <div id="ps-live">LIVE</div>
+            <div id="ps-pause"></div>
+            <div id="ps-track"><div id="ps-fill"></div><div id="ps-thumb"></div></div>
+            <div id="ps-pill">Stats<div id="ps-pill-focus"></div></div>
+          </div>
+          <div id="ps-info"><b>Home vs Away</b><span><i>67'</i> · Second half</span></div>
+          <div id="ps-panel">
+            <div id="ps-ptitle">Live stats</div>
+            <div id="ps-r-score" class="row"><span class="team">Home</span><b class="goals">2</b><span class="sep">–</span><b class="goals">1</b><span class="team">Away</span></div>
+            <div id="ps-r-poss" class="row"><div class="stat"><span>Possession</span><b>58%</b></div><div class="bar"><i id="ps-b-poss"></i></div></div>
+            <div id="ps-r-shots" class="row"><div class="stat"><span>Shots</span><b>9 – 4</b></div><div class="bar"><i id="ps-b-shots"></i></div></div>
+            <div id="ps-r-detail" class="row"><div class="stat"><span>On target</span><b>5 – 2</b></div><div class="bar"><i id="ps-b-detail"></i></div></div>
+            <div id="ps-focus">
+              <div id="ps-f-top" class="cap"></div>
+              <div id="ps-f-l" class="side"></div>
+              <div id="ps-f-r" class="side"></div>
+              <div id="ps-f-bot" class="cap"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const TRACK = 1508 - 150 - 330;
+      const SQUEEZE = { scale: 0.62, x: 28, y: 28 };
+      const ROW = 150;
+      const rows = ["#ps-ptitle", "#ps-r-score", "#ps-r-poss", "#ps-r-shots"];
+      const bars = { "#ps-b-poss": 0.58, "#ps-b-shots": 9 / 13, "#ps-b-detail": 5 / 7 };
+
+      gsap.set("#ps-panel", { x: 540 });
+      gsap.set(rows, { opacity: 0, x: 40 });
+      gsap.set(Object.keys(bars), { scaleX: 0 });
+      gsap.set("#ps-r-detail", { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" });
+      gsap.set("#ps-focus", { opacity: 0 });
+      gsap.set("#ps-info", { opacity: 0, y: 30 });
+
+      // the broadcast keeps playing underneath everything: progress runs, the camera pans, the ball is passed around
+      const P0 = 0.38, P1 = 0.6;
+      tl.fromTo("#ps-fill", { scaleX: P0 }, { scaleX: P1, duration: 7.45, ease: "none" }, 0)
+        .fromTo("#ps-thumb", { x: TRACK * P0 }, { x: TRACK * P1, duration: 7.45, ease: "none" }, 0)
+        .to("#ps-fill", { scaleX: P0, duration: 0.4, ease: "power3.inOut" }, 7.5)
+        .to("#ps-thumb", { x: TRACK * P0, duration: 0.4, ease: "power3.inOut" }, 7.5);
+      tl.fromTo("#ps-field", { x: -150 }, { x: -330, duration: 2.6, ease: "sine.inOut" }, 0)
+        .to("#ps-field", { x: -210, duration: 3.2, ease: "sine.inOut" }, 2.6)
+        .to("#ps-field", { x: -150, duration: 2.1, ease: "sine.inOut" }, 5.8);
+      const passes = [[740, 470], [1010, 320], [1250, 520], [1070, 620], [870, 350], [740, 470]];
+      gsap.set("#ps-ball", { x: passes[0][0] + 22, y: passes[0][1] + 18 });
+      [0.9, 2.3, 3.9, 5.4, 6.9].forEach((t, i) =>
+        tl.to("#ps-ball", { x: passes[i + 1][0] + 22, y: passes[i + 1][1] + 18, duration: 0.75, ease: "power2.out" }, t));
+
+      const dip = (sel, at, s = 0.95) =>
+        tl.to(sel, { scale: s, duration: 0.07, ease: "power2.out" }, at).to(sel, { scale: 1, duration: 0.18, ease: "power3.out" }, at + 0.07);
+
+      // OK on "Stats": the picture squeezes left as the panel docks
+      dip("#ps-pill", 0.9, 0.93);
+      tl.to(["#ps-pill"], { opacity: 0, duration: 0.18 }, 1.08)
+        .to("#ps-panel", { x: 0, duration: 0.6, ease: "expo.out" }, 1.05)
+        .to("#ps-pic", { ...SQUEEZE, duration: 0.6, ease: "power4.out" }, 1.05)
+        .to("#ps-info", { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 1.35)
+        .to(rows, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out", stagger: 0.07 }, 1.3)
+        .to("#ps-b-poss", { scaleX: bars["#ps-b-poss"], duration: 0.6, ease: "expo.out" }, 1.55)
+        .to("#ps-b-shots", { scaleX: bars["#ps-b-shots"], duration: 0.6, ease: "expo.out" }, 1.65)
+        .to("#ps-focus", { opacity: 1, duration: 0.2 }, 1.75);
+
+      // down, down, OK: the shots row opens
+      dip("#ps-focus", 2.6, 0.97);
+      tl.to("#ps-focus", { y: ROW, duration: 0.35, ease: "expo.out" }, 2.6)
+        .to("#ps-r-poss span", { color: "#f0f0ee", duration: 0.15 }, 2.65);
+      dip("#ps-focus", 3.3, 0.97);
+      tl.to("#ps-focus", { y: 2 * ROW, duration: 0.35, ease: "expo.out" }, 3.3)
+        .to("#ps-r-poss span", { color: "#8f908c", duration: 0.15 }, 3.3)
+        .to("#ps-r-shots span", { color: "#f0f0ee", duration: 0.15 }, 3.35);
+      dip("#ps-focus", 4.05, 0.96);
+      tl.to("#ps-f-bot", { y: ROW, duration: 0.45, ease: "expo.out" }, 4.15)
+        .to(["#ps-f-l", "#ps-f-r"], { scaleY: (60 + ROW) / 60, duration: 0.45, ease: "expo.out" }, 4.15)
+        .to("#ps-r-detail", { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.45, ease: "expo.out" }, 4.18)
+        .to("#ps-b-detail", { scaleX: bars["#ps-b-detail"], duration: 0.6, ease: "expo.out" }, 4.35);
+
+      // Back: the panel leaves, the picture returns to full width, focus goes back to the button that opened it
+      dip("#ps-focus", 5.8, 0.97);
+      tl.to("#ps-info", { opacity: 0, duration: 0.2 }, 5.9)
+        .to("#ps-panel", { x: 540, duration: 0.42, ease: "power3.in" }, 5.95)
+        .to("#ps-pic", { scale: 1, x: 0, y: 0, duration: 0.65, ease: "power3.inOut" }, 6.0)
+        .to("#ps-pill", { opacity: 1, duration: 0.25 }, 6.55);
+      // reset the panel while it is off screen
+      tl.set(rows, { opacity: 0, x: 40 }, 6.6)
+        .set(Object.keys(bars), { scaleX: 0 }, 6.6)
+        .set("#ps-r-detail", { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" }, 6.6)
+        .set("#ps-focus", { opacity: 0, y: 0 }, 6.6)
+        .set("#ps-info", { y: 30 }, 6.6)
+        .set("#ps-r-shots span", { color: "#8f908c" }, 6.6)
+        .set("#ps-f-bot", { y: 0 }, 6.6)
+        .set(["#ps-f-l", "#ps-f-r"], { scaleY: 1 }, 6.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

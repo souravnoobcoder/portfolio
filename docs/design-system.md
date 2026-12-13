@@ -16,7 +16,12 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
 - `src/components/ui/TvFocus.tsx` — the gliding page ring and arrow-key spatial navigation for tiles outside
   the screen. Mounted once in `src/App.tsx`.
 - `src/components/ui/Section.tsx` — every text section: title in a left rail, content beside it, rule above.
-- `public/img/cover-*.svg` — cover art, one hue per title, backgrounds fade to the screen's black.
+- `public/video/cover-*.mp4`, `public/img/cover-*.jpg` — cover clips (8 s silent loops, 1280x720, 60 to 220 KB)
+  and their still posters. One hue per title, edges fade to the screen's black. `profile.ts` stores the
+  shared name (`cover: "cover-live"`).
+- `media/covers/<name>/index.html` — the HyperFrames source of each clip. Render there with
+  `hyperframes render --quality looks -o renders/<name>.mp4`, then `scripts/build-covers.sh` encodes the web
+  clip and cuts the poster (the name:second pairs are in its header).
 - `public/fonts/roboto-flex-latin.woff2` — self-hosted Roboto Flex (wdth + wght axes only, 59 KB), preloaded
   in `index.html`.
 - `scripts/og-template.html`, `scripts/icon-template.html` — share image and app icons; `npm run resume:pdf`
@@ -63,7 +68,8 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
   never on the light ground (yellow is about 1.2:1 there), never as decoration.
 - Red (`live`) is a dot for current / available status. The words beside it stay ink.
 - No cards, shadows, gradients or pills on the light page. Depth comes only from the two dark panels.
-- No scroll-reveal or entrance animation on sections. Motion is the power-on, and answers to input.
+- No scroll-reveal or entrance animation on sections. Motion is the power-on, answers to input, and the
+  one cover clip playing in the billboard.
 - In `Projects.tsx` the rows come before the billboard in the DOM (tablist before its panel) and `lg:order-last`
   puts them under it on wide screens. The legend bar needs `lg:order-last` too or it jumps above the rows.
 - Arrow-key navigation from outside enters the screen only at its current selection (`aria-selected="true"`);
@@ -82,7 +88,11 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
   selected one visible). The old version swapped content and the rows below jumped.
 - Don't hide project content behind interaction: the platform matrix repeats every client project's title,
   blurb and platforms as static text, at every width, for readers who never touch the screen.
-- Project covers: no green, glows or node graphs; each cover gets its own hue.
+- Project covers: one hue each, no glows or node graphs; green only as the TV focus frame inside a clip.
+  Each clip shows the product's UI being used and ends on its first frame so the loop has no seam.
+- Only the billboard plays a clip, and only at `sm` and up with motion allowed (`clipQuery` in
+  `Projects.tsx`). Tiles, phones and reduced-motion get the poster, so no clip is fetched there. Don't put
+  `<video>` in the tiles: seven would download and decode at once.
 - Keep "Roboto Flex is the Android system font" out of the copy. Android ships Roboto.
 
 ## Known gaps
@@ -91,7 +101,8 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
 - Short titles leave empty space at the bottom of the billboard, because the tallest title sets its height.
 - No Home/End keys in the rows, and a selection change is not announced through a live region.
 - The click-to-focus fix for Safari and Firefox was reasoned from MDN, not tested in those browsers.
-- Covers are drawn, not real screenshots, because client names are private. Sanitised captures would be
+- Cover clips are drawn, not real captures, because client names are private. Sanitised captures would be
   stronger proof.
+- `public/og-image.png` still shows the old still covers; `npm run resume:pdf` regenerates it from the posters.
 - Past rejected directions (Historical): emerald on near-black (July 2026), navy "TV home screen" with a
   plexus video and gradient tiles (October 2026). Both read as templates.
