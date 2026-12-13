@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The clip sources are not part of the site; keep their class names out of the build. */
+@source not "../media";
 
 @font-face {
   font-family: "Roboto Flex";

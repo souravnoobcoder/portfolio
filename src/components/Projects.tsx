@@ -1,6 +1,6 @@
 import { Fragment, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { ExternalLink, Github, Pause, Play } from "lucide-react";
 import { openSource, platforms, projects } from "../data/profile";
 import { KeyLegend } from "./ui/KeyLegend";
 import { cn } from "../lib/cn";
@@ -214,7 +214,9 @@ function PlatformMatrix() {
 export function Projects() {
   const [pos, setPos] = useState<Position>({ row: 0, cols: rows.map(() => 0) });
   const [log, setLog] = useState<string | null>(null);
-  const playClip = useSyncExternalStore(watchClipQuery, () => window.matchMedia(clipQuery).matches);
+  const clipAllowed = useSyncExternalStore(watchClipQuery, () => window.matchMedia(clipQuery).matches);
+  const [clipPaused, setClipPaused] = useState(false);
+  const playClip = clipAllowed && !clipPaused;
   const tabs = useRef<(HTMLButtonElement | null)[][]>(rows.map(() => []));
   const touch = useRef<{ x: number; y: number } | null>(null);
   const baseId = useId();
@@ -370,7 +372,6 @@ export function Projects() {
                   <motion.video
                     key={selected.cover}
                     src={`/video/${selected.cover}.mp4`}
-                    poster={poster(selected.cover)}
                     autoPlay
                     muted
                     loop
@@ -399,6 +400,16 @@ export function Projects() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent lg:via-20% lg:bg-gradient-to-r"
               />
+              {clipAllowed && (
+                <button
+                  type="button"
+                  onClick={() => setClipPaused((p) => !p)}
+                  aria-label={clipPaused ? "Play cover clips" : "Pause cover clips"}
+                  className="absolute bottom-[16%] right-4 rounded-full p-2 text-faint transition-colors hover:text-fg focus-visible:text-fg"
+                >
+                  {clipPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+                </button>
+              )}
             </div>
             {/* Every title's details share one grid cell, so the billboard keeps the tallest height and the rows below never move. */}
             <div className="grid">

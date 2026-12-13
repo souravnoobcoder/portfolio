@@ -93,12 +93,18 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
 - Only the billboard plays a clip, and only at `sm` and up with motion allowed (`clipQuery` in
   `Projects.tsx`). Tiles, phones and reduced-motion get the poster, so no clip is fetched there. Don't put
   `<video>` in the tiles: seven would download and decode at once.
+- The billboard has a pause button (WCAG 2.2.2: a loop longer than 5 s needs one). Paused shows the poster
+  and stays paused across titles.
+- The billboard `<video>` has no `poster`: the posters are mid-clip stills, so showing one before frame 0
+  made every title change pop.
 - Keep "Roboto Flex is the Android system font" out of the copy. Android ships Roboto.
 
 ## Known gaps
 - Below `lg` the billboard cover is hidden under `sm` and the rows sit above the details; on wide screens the
   visual order (billboard, rows) is the reverse of the DOM order (rows, billboard).
 - Short titles leave empty space at the bottom of the billboard, because the tallest title sets its height.
+- Holding an arrow key mounts a clip per title passed; each old one keeps loading for its 0.35 s fade-out.
+- Clip autoplay was only checked in Chrome, not Safari or Firefox (if they refuse it the billboard shows a still first frame or stays empty).
 - No Home/End keys in the rows, and a selection change is not announced through a live region.
 - The click-to-focus fix for Safari and Firefox was reasoned from MDN, not tested in those browsers.
 - Cover clips are drawn, not real captures, because client names are private. Sanitised captures would be
