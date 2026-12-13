@@ -100,19 +100,25 @@ function nextTile(from: HTMLElement, dir: Direction): HTMLElement | null {
  */
 export function TvFocus() {
   const reduceMotion = useReducedMotion();
+  // The last box is kept while hidden: dropping x/y from the animation target makes the ring drift back to the page origin as it fades.
   const [box, setBox] = useState<Box | null>(null);
+  const [visible, setVisible] = useState(false);
   const current = useRef<HTMLElement | null>(null);
+  const hiddenAt = useRef(0);
 
   useEffect(() => {
     const show = (tile: HTMLElement) => {
       if (inScreen(tile)) return hide();
-      const snap = current.current === null;
+      // Still fading from a neighbouring tile: glide on. Otherwise appear in place.
+      const snap = current.current === null && performance.now() - hiddenAt.current > 200;
       current.current = tile;
       setBox({ ...measure(tile), snap });
+      setVisible(true);
     };
     function hide() {
+      if (current.current) hiddenAt.current = performance.now();
       current.current = null;
-      setBox(null);
+      setVisible(false);
     }
     const focusedTile = () => tileOf(document.activeElement);
     const keyboardFocused = () =>
@@ -183,33 +189,21 @@ export function TvFocus() {
     };
   }, [reduceMotion]);
 
+  // Mounted on first use, so it starts on its first tile instead of flying in from the page origin.
+  if (!box) return null;
+
   return (
     <motion.div
       aria-hidden="true"
       className="tv-focus-ring"
+      // Opacity is a CSS transition: animated through framer it flashed the old value for a frame when the fade ended.
+      style={{ opacity: visible ? 1 : 0 }}
       initial={false}
-      animate={
-        box
-          ? {
-              opacity: 1,
-              x: box.x,
-              y: box.y,
-              width: box.w,
-              height: box.h,
-              borderRadius: box.radius,
-            }
-          : { opacity: 0 }
-      }
+      animate={{ x: box.x, y: box.y, width: box.w, height: box.h, borderRadius: box.radius }}
       transition={
-        reduceMotion || box?.snap
-          ? { duration: 0, opacity: { duration: 0.15 } }
-          : {
-              type: "spring",
-              stiffness: 520,
-              damping: 40,
-              mass: 0.7,
-              opacity: { duration: 0.15 },
-            }
+        reduceMotion || box.snap
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 520, damping: 40, mass: 0.7 }
       }
     />
   );

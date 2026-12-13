@@ -74,6 +74,10 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
 - The mobile menu locks scroll on `<html>`, not `<body>`: with `html { overflow-x: clip }` a body overflow
   never reaches the viewport.
 - `power-on` uses fill-mode `backwards`, not `both`, so no transform or filter stays on the screen afterwards.
+- The page ring used to wander toward the top-left corner before landing on a button: hiding it dropped
+  `x`/`y`/`width`/`height` from the framer-motion target, which animates them back to their initial values.
+  `TvFocus` now keeps the last box while hidden and only fades opacity. Don't clear the box on hide.
+- The ring glides between neighbouring tiles if it was hidden under 200ms ago, and appears in place otherwise.
 - The billboard must not change height per title: every title's details share one grid cell (only the
   selected one visible). The old version swapped content and the rows below jumped.
 - Don't hide project content behind interaction: the platform matrix repeats every client project's title,
