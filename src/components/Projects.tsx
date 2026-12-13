@@ -300,6 +300,8 @@ export function Projects() {
 
       <div
         data-screen
+        onPointerDown={() => setAuto(false)}
+        onFocus={() => setAuto(false)}
         className="screen @container overflow-hidden rounded-[var(--radius-screen)] [--gap:0.75rem] [--pad:1.25rem] [--tile-w:clamp(9.5rem,17cqw,13.5rem)] sm:[--pad:2rem] lg:[--pad:2.75rem]"
       >
         <div className="power-on flex flex-col">
@@ -319,7 +321,6 @@ export function Projects() {
                   role="tablist"
                   aria-label={r.label}
                   aria-describedby={hintId}
-                  onPointerDown={() => setAuto(false)}
                   className="relative ml-[calc(var(--pad)-8px)] overflow-x-auto py-2 pl-2 [scrollbar-width:none]"
                 >
                   {ri === pos.row ? (
