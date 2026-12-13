@@ -51,11 +51,19 @@ const poster = (cover: string) => `/img/${cover}.jpg`;
 
 // The billboard is hidden below sm, so the clip is only fetched where it shows and motion is welcome.
 const clipQuery = "(min-width: 640px) and (prefers-reduced-motion: no-preference)";
-const watchClipQuery = (onChange: () => void) => {
-  const mq = window.matchMedia(clipQuery);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-};
+// The billboard is hidden below sm; there the selection steps on a timer the length of a clip.
+const timerQuery = "(max-width: 639.98px) and (prefers-reduced-motion: no-preference)";
+
+function useMedia(query: string) {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(query).matches,
+  );
+}
 
 const rowSizes = rows.map((r) => r.shows.length);
 
@@ -216,7 +224,8 @@ export function Projects() {
   // Until the visitor touches the screen it steps to the next title each time a clip ends.
   const [auto, setAuto] = useState(true);
   const [log, setLog] = useState<string | null>(null);
-  const clipAllowed = useSyncExternalStore(watchClipQuery, () => window.matchMedia(clipQuery).matches);
+  const clipAllowed = useMedia(clipQuery);
+  const stepOnTimer = useMedia(timerQuery) && auto;
   const [clipPaused, setClipPaused] = useState(false);
   const playClip = clipAllowed && !clipPaused;
   const tabs = useRef<(HTMLButtonElement | null)[][]>(rows.map(() => []));
@@ -239,6 +248,12 @@ export function Projects() {
       const row = last ? (p.row + 1) % rows.length : p.row;
       return { row, cols: p.cols.map((v, i) => (i === row ? (last ? 0 : v + 1) : v)) };
     });
+
+  useEffect(() => {
+    if (!stepOnTimer) return;
+    const id = setInterval(advance, 8000);
+    return () => clearInterval(id);
+  }, [stepOnTimer]);
 
   // Keeps the selected tile in view sideways. Not scrollIntoView: that would also drag the page to the
   // screen every time the selection steps on its own.
@@ -285,6 +300,8 @@ export function Projects() {
 
       <div
         data-screen
+        onPointerDown={() => setAuto(false)}
+        onFocus={() => setAuto(false)}
         className="screen @container overflow-hidden rounded-[var(--radius-screen)] [--gap:0.75rem] [--pad:1.25rem] [--tile-w:clamp(9.5rem,17cqw,13.5rem)] sm:[--pad:2rem] lg:[--pad:2.75rem]"
       >
         <div className="power-on flex flex-col">
@@ -304,7 +321,6 @@ export function Projects() {
                   role="tablist"
                   aria-label={r.label}
                   aria-describedby={hintId}
-                  onPointerDown={() => setAuto(false)}
                   className="relative ml-[calc(var(--pad)-8px)] overflow-x-auto py-2 pl-2 [scrollbar-width:none]"
                 >
                   {ri === pos.row ? (
