@@ -1,23 +1,21 @@
 import type { ReactNode } from "react";
-import { cn } from "../../lib/cn";
 
 interface SectionProps {
   id: string;
+  title: string;
   children: ReactNode;
-  className?: string;
-  /** id of the heading that names this region (for the landmark). */
-  labelledBy?: string;
 }
 
-/** Consistent vertical rhythm + max-width container for every page section. */
-export function Section({ id, children, className, labelledBy }: SectionProps) {
+/** One page section: its title in a left rail, content beside it, a rule above. */
+export function Section({ id, title, children }: SectionProps) {
   return (
-    <section
-      id={id}
-      aria-labelledby={labelledBy}
-      className={cn("scroll-mt-24 py-20 sm:py-28", className)}
-    >
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">{children}</div>
+    <section id={id} aria-labelledby={`${id}-heading`} className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+      <div className="grid gap-x-12 gap-y-6 border-t border-fg/80 pb-20 pt-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:pb-28">
+        <h2 id={`${id}-heading`} className="font-wide text-xl font-semibold text-fg">
+          {title}
+        </h2>
+        <div className="min-w-0">{children}</div>
+      </div>
     </section>
   );
 }

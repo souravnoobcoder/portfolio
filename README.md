@@ -1,6 +1,8 @@
 # Sourav Rawat — Portfolio
 
-A fast, production-ready personal portfolio. Dark, minimal, fully responsive.
+A fast personal portfolio: a quiet light page with one working TV screen in it,
+a project browser you steer with the arrow keys the way a remote moves focus.
+See [docs/design-system.md](docs/design-system.md) for tokens and the focus system.
 
 **Stack:** Vite + React 18 + TypeScript · Tailwind CSS v4 · Framer Motion · lucide-react
 
@@ -15,12 +17,10 @@ npm run build      # production build → dist/
 npm run preview    # preview the production build locally
 ```
 
-## Hero visual
+## The screen
 
-The hero shows a **device showcase** (a TV running a fixed-focus content rail
-plus a companion phone, framed by the Android / iOS / Android TV / Fire TV
-platforms) instead of a photo — it communicates the cross-platform story at a
-glance. It lives in [src/components/DeviceShowcase.tsx](src/components/DeviceShowcase.tsx).
+The centrepiece is a fixed-focus project browser: the green frame stays in the
+first slot and the row slides under it. It lives in [src/components/Projects.tsx](src/components/Projects.tsx).
 
 ## Edit your content
 
@@ -36,9 +36,9 @@ same file.
 
 > **Privacy note.** Client / partner brand names are intentionally generalized
 > (e.g. *“tier-1 US sports & entertainment streaming platforms”*) rather than
-> named. Employer names and impact are kept. The public résumé matches this —
-> no phone number or personal email is exposed; recruiters reach out via
-> LinkedIn. Keep this in mind if you edit the content.
+> named. Employer names and impact are kept. The public résumé matches this:
+> no phone number is exposed; contact is a dedicated email plus LinkedIn.
+> Keep this in mind if you edit the content.
 
 ## Résumé & social card
 

@@ -4,8 +4,8 @@
   "description": "Portfolio of Sourav Rawat — Senior Android Developer (Kotlin, Jetpack Compose, KMP/CMP).",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0b",
-  "theme_color": "#0a0a0b",
+  "background_color": "#e3e2dd",
+  "theme_color": "#e3e2dd",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

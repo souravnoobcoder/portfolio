@@ -19,11 +19,6 @@ export interface SocialLink {
   icon: "linkedin" | "github";
 }
 
-export interface Stat {
-  value: string;
-  label: string;
-}
-
 export interface SkillGroup {
   title: string;
   skills: string[];
@@ -42,12 +37,13 @@ export interface ExperienceItem {
 export interface Project {
   title: string;
   blurb: string;
-  platforms: string[];
+  platforms: Platform[];
+  /** Subset of `platforms` whose builds are in store review, not yet live. */
+  inReview?: Platform[];
   highlights: string[];
   tags: string[];
-  featured?: boolean;
-  /** Abstract on-brand cover banner (in /public/img), rendered atop the card. */
-  cover?: string;
+  /** Cover art in /public/img, one hue per title. */
+  cover: string;
 }
 
 export interface OpenSourceItem {
@@ -59,6 +55,7 @@ export interface OpenSourceItem {
   license?: string;
   /** optional live demo / showcase URL */
   demo?: string;
+  cover: string;
 }
 
 export interface Education {
@@ -71,49 +68,29 @@ export interface Education {
 export const profile = {
   name: "Sourav Rawat",
   role: "Senior Android Developer",
-  titleLine: "Kotlin · Jetpack Compose · KMP / CMP",
   location: "Noida, India",
+  experience: "4+ years",
   available: "Open to senior Android & multiplatform roles",
   heroTagline:
-    "I build high-performance Android and cross-platform apps and SDKs — one Kotlin & Compose codebase that ships across mobile, TV, and iOS.",
+    "I build Android apps and SDKs in Kotlin and Compose. My panel SDK runs inside two tier-1 US streaming apps with millions of viewers, on Android TV, Fire TV, and phones.",
   summary:
-    "Senior Android Developer with 4+ years building high-performance apps and cross-platform SDKs in Kotlin, Jetpack Compose, and Clean Architecture. I architected a single Compose panel SDK that runs inside the video players of tier-1 US sports & entertainment streaming platforms — serving millions of viewers — backed by a Kotlin Multiplatform data layer adopted by the iOS, tvOS, and web teams. Strong across MVVM and multi-module architecture, coroutines / Flow, Media3 / ExoPlayer playback (HLS, Widevine DRM, subtitles), in-app purchases, and partner-facing SDK delivery.",
+    "Senior Android Developer with 4+ years building mobile apps, Android TV and Fire TV apps, and SDKs in Kotlin, Jetpack Compose, and Clean Architecture. Lately that means a Compose panel SDK that partners embed in their video player, and a streaming app I moved to Compose Multiplatform. I also wrote the shared Kotlin Multiplatform business layer that the iOS, tvOS, and web teams use.",
+  summaryMore:
+    "Most of my work is playback, TV focus, and subscriptions: Media3 / ExoPlayer with HLS, Widevine DRM, and ad insertion; D-pad navigation; and billing on Google Play, Amazon, and the App Store with server-side verification. I'd rather ship one well-tested implementation than four that drift apart, and I write SDK docs and sample apps for the people who integrate them.",
   email: "souravrawat77777777@gmail.com",
   resumeUrl: "/resume.pdf",
 } as const;
 
-/** Rotating stack lines typed out under the hero role. */
-export const heroStackLines = [
-  "Kotlin · Jetpack Compose · KMP / CMP",
-  "Android TV · Fire TV · Mobile · iOS",
-  "Media3 · ExoPlayer · Widevine DRM",
-  "One codebase · Four platforms",
-] as const;
+/** Target platforms: the columns of the platform matrix under the screen. */
+export const platforms = ["Android", "Android TV", "Fire TV", "iOS", "tvOS"] as const;
 
-/** Compact tech list for the scrolling marquee strip under the hero. */
-export const marqueeSkills = [
-  "Kotlin",
-  "Jetpack Compose",
-  "Kotlin Multiplatform",
-  "Compose Multiplatform",
-  "Android TV",
-  "Fire TV",
-  "Media3 / ExoPlayer",
-  "Widevine DRM",
-  "Coroutines & Flow",
-  "Clean Architecture",
-  "Hilt",
-  "Ktor",
-  "SDK Design",
-  "In-App Purchases",
-] as const;
+export type Platform = (typeof platforms)[number];
 
 export const navLinks: NavLink[] = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
   { label: "Work", href: "#work" },
-  { label: "Open Source", href: "#open-source" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Toolkit", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -132,80 +109,71 @@ export const socials: SocialLink[] = [
   },
 ];
 
-export const stats: Stat[] = [
-  { value: "4+", label: "Years shipping Android" },
-  { value: "Millions", label: "Viewers reached in production" },
-  { value: "4", label: "Platforms from one codebase" },
-  { value: "1", label: "Shared KMP layer, 3 teams" },
-];
-
 export const skillGroups: SkillGroup[] = [
   { title: "Languages", skills: ["Kotlin", "Java"] },
   {
     title: "Multiplatform",
     skills: [
       "Kotlin Multiplatform (KMP)",
-      "Compose Multiplatform (CMP)",
+      "Compose Multiplatform on Android, iOS and tvOS",
       "Shared KMP data layers",
     ],
   },
   {
     title: "UI",
-    skills: [
-      "Jetpack Compose",
-      "Adaptive layouts",
-      "D-pad / TV UI",
-      "Material Design",
-      "XML Layouts",
-    ],
+    skills: ["Jetpack Compose", "XML Layouts", "Material Design", "D-pad / TV UI", "Adaptive layouts"],
+  },
+  {
+    title: "TV Platforms",
+    skills: ["Android TV", "Amazon Fire TV", "Apple TV / tvOS", "Leanback", "Custom launchers", "AOSP"],
   },
   {
     title: "Media & Playback",
+    skills: ["Media3 / ExoPlayer", "HLS", "Widevine DRM", "Subtitles (WebVTT)", "Ad insertion", "AVPlayer (iOS)"],
+  },
+  {
+    title: "Billing",
     skills: [
-      "Media3 / ExoPlayer",
-      "HLS",
-      "Widevine DRM",
-      "Subtitles (WebVTT)",
-      "Ad insertion",
-      "AVPlayer (iOS)",
+      "StoreKit 2",
+      "Google Play Billing",
+      "Amazon IAP",
+      "Subscriptions & free trials",
+      "Proration & grace periods",
+      "Entitlement gating",
+      "Server-side verification (Play Developer API + RTDN, Amazon RTN / RVS)",
     ],
   },
   {
     title: "Architecture",
-    skills: ["Clean Architecture", "MVVM", "Multi-module"],
+    skills: ["Clean Architecture", "MVVM", "Multi-module", "SDK / public API design"],
   },
   {
     title: "Async",
     skills: ["Coroutines", "Flow / StateFlow", "RxJava / RxAndroid"],
   },
   {
-    title: "TV Platforms",
-    skills: ["Android TV", "Amazon Fire TV", "Leanback", "Custom launchers", "AOSP"],
-  },
-  {
     title: "Networking",
     skills: ["Ktor Client", "REST APIs", "WebSockets", "WiFi NSD", "WiFi P2P"],
   },
   {
-    title: "Data & Storage",
-    skills: ["Room", "Realm", "SQLite", "Firebase"],
-  },
-  {
-    title: "Dependency Injection",
-    skills: ["Hilt", "Koin"],
+    title: "Data & DI",
+    skills: ["Room", "Realm", "SQLite", "Firebase", "Hilt", "Koin"],
   },
   {
     title: "Testing & Quality",
-    skills: [
-      "Unit testing (JUnit)",
-      "Compose UI testing",
-      "Screenshot testing",
-      "Code reviews",
-    ],
+    skills: ["Unit testing (JUnit)", "Compose UI testing", "Screenshot testing", "Code reviews"],
+  },
+  {
+    title: "Release & CI",
+    skills: ["Fastlane", "GitHub Actions", "Automated Play / Appstore publishing", "Staged rollout"],
+  },
+  {
+    title: "Performance",
+    skills: ["Startup and render profiling", "Crash triage", "Memory and battery optimization"],
   },
   {
     title: "Tooling",
-    skills: ["Android Studio", "Gradle", "Git", "Play Console", "Amazon Developer Console"],
+    skills: ["Android Studio", "Gradle", "Git", "Play Console", "Amazon Developer Console", "Firebase Console"],
   },
 ];
 
@@ -217,12 +185,12 @@ export const experience: ExperienceItem[] = [
     location: "Noida, India",
     current: true,
     bullets: [
-      "Architected a single Jetpack Compose panel SDK that runs across Android TV, Fire TV, and Android mobile with platform-adaptive UI — in production inside the video players of tier-1 US sports & entertainment streaming platforms, serving millions of viewers; additional partner integrations in progress.",
-      "Wrote the SDK's entire data and business-logic layer in Kotlin Multiplatform, adopted by the iOS, tvOS, and web panel teams — one implementation of the APIs and business rules instead of four platform rewrites.",
-      "Led migration of an OTT streaming app from Jetpack Compose to Compose Multiplatform — one codebase targeting Android mobile, Android TV, Fire TV, and iOS (pre-release), with adaptive layouts for tablets and iPad.",
-      "Built a Leanback + mobile-compatible SDK powering live streaming for partner streaming apps across Android TV, Fire TV, and mobile.",
-      "Delivered UI, Media3 / ExoPlayer playback (HLS, Widevine DRM, subtitles), and D-pad navigation across Android TV, Fire TV, and phone builds; integrated Google Play and Amazon In-App Purchases on a Fire TV streaming app.",
-      "Partner with US-based engineering teams across time zones — authoring integration guides and sample apps, and shipping versioned, backwards-compatible SDK releases guarded by unit, Compose UI, and screenshot tests plus code reviews.",
+      "Architected one Jetpack Compose panel SDK for Android TV, Fire TV, and mobile. Partners embed it in their production apps, including two tier-1 US streaming apps with millions of viewers; a third is in progress.",
+      "Wrote the SDK's data and business-logic layer in Kotlin Multiplatform, adopted by the iOS, tvOS, and web teams instead of four separate rewrites.",
+      "Led a streaming app's move to Compose Multiplatform: one codebase for Android, Android TV, Fire TV, iOS, and tvOS, with iOS and tvOS in App Store review.",
+      "Integrated subscriptions with StoreKit 2, Google Play Billing, and Amazon IAP, verified server-side. On Play and Amazon: trials, proration, grace periods, and restore. Amazon IAP also ships in several Fire TV apps.",
+      "Fixed a black-screen playback failure on Samsung TV by tuning player buffers, unblocking a team that had been stuck on it for two months.",
+      "Automated Play and Amazon Appstore releases with Fastlane and GitHub Actions, turning a multi-hour manual release into one command.",
     ],
   },
   {
@@ -230,24 +198,24 @@ export const experience: ExperienceItem[] = [
     company: "Hitech Global",
     period: "Jun 2023 – Apr 2024",
     location: "New Delhi, India",
-    employment: "Full-time · Hybrid",
+    employment: "Full-time, hybrid",
     bullets: [
-      "Built TV and second-screen remote-control features — navigation and app/content launching — using WiFi NSD, sockets, and Android sensors for cross-device pairing with Android TVs.",
-      "Engineered news apps for mobile and Android TV with HLS streaming via ExoPlayer and the YouTube Player API, including curated channels and auto-play by category.",
+      "Built device-to-device pairing and TV remote-control features (navigation, app launching) using WiFi NSD, sockets, and Android sensors, including service discovery, socket lifecycle, and reconnection handling.",
+      "Engineered a news app and an Android TV news platform with curated YouTube and live HLS streams via ExoPlayer and the YouTube Player API, auto-played by category.",
       "Redesigned a launcher UI/UX with deep linking, increasing user engagement by 35%.",
-      "Resolved critical stability issues to reach a 97% crash-free rate and hardened API data handling.",
+      "Resolved critical stability issues to reach a 97% crash-free rate and improved API data handling.",
     ],
   },
   {
     role: "Android Developer",
     company: "Hitech Global",
     period: "Apr 2022 – May 2023",
-    location: "New Delhi, India",
-    employment: "Part-time · Remote",
+    employment: "Part-time, remote",
     bullets: [
-      "Contributed to Android TV launcher development (Leanback) and AOSP-related platform tasks.",
+      "Contributed to Android TV launcher development (Leanback) and AOSP platform tasks.",
       "Implemented Android cryptography features for secure on-device data handling.",
       "Developed WebView modules integrating HTML / CSS / JavaScript with native bridges.",
+      "Built a mobile companion news app with HLS streaming via ExoPlayer and the YouTube Player API.",
     ],
   },
   {
@@ -255,7 +223,7 @@ export const experience: ExperienceItem[] = [
     company: "Hitech Global",
     period: "Dec 2021 – Apr 2022",
     bullets: [
-      "Built video-streaming proof-of-concept apps and a Leanback-based Android TV launcher; contributed to AOSP integration tasks.",
+      "Built video-streaming proof-of-concept apps and a Leanback-based Android TV launcher; contributed to AOSP tasks.",
     ],
   },
 ];
@@ -264,66 +232,69 @@ export const projects: Project[] = [
   {
     title: "Cross-Platform Panel SDK",
     blurb:
-      "A single Jetpack Compose panel SDK embedded directly in the video players of tier-1 US streaming apps — one UI that adapts across TV and mobile, serving millions of viewers.",
-    platforms: ["Android TV", "Fire TV", "Android mobile"],
+      "A Jetpack Compose panel SDK that partners embed inside their video player. It runs in two tier-1 US sports and entertainment streaming apps, serving millions of viewers.",
+    platforms: ["Android", "Android TV", "Fire TV"],
     highlights: [
-      "One Compose SDK with platform-adaptive UI for TV and mobile",
-      "KMP data layer reused by the iOS, tvOS, and web teams",
-      "Versioned, backwards-compatible releases — unit, Compose UI, and screenshot tested",
+      "Platform-adaptive UI for TV and mobile from a single Compose SDK",
+      "Shared KMP data layer, reused by the iOS, tvOS, and web teams",
+      "Public API is versioned and backwards-compatible, with unit, Compose UI, and screenshot tests",
     ],
-    tags: ["Jetpack Compose", "KMP", "Media3", "SDK"],
-    featured: true,
+    tags: ["Jetpack Compose", "KMP", "SDK design"],
     cover: "/img/cover-panel-sdk.svg",
   },
   {
-    title: "OTT App — Compose Multiplatform Migration",
+    title: "Streaming App on Compose Multiplatform",
     blurb:
-      "Led the migration of an OTT streaming app from Jetpack Compose to Compose Multiplatform — one codebase across Android mobile, Android TV, Fire TV, and iOS, with adaptive tablet and iPad layouts.",
-    platforms: ["Android", "Android TV", "Fire TV", "iOS"],
+      "Moved a streaming app from Jetpack Compose to Compose Multiplatform, so one codebase now ships to Android mobile, Android TV, Fire TV, iOS, and tvOS.",
+    platforms: ["Android", "Android TV", "Fire TV", "iOS", "tvOS"],
+    inReview: ["iOS", "tvOS"],
     highlights: [
-      "Single CMP codebase replacing parallel platform builds",
-      "Adaptive layouts for phones, tablets, TV, and iPad",
-      "Native iOS limited to AVPlayer and a few utility classes",
+      "Compose Multiplatform replaced parallel platform builds",
+      "Adaptive layouts for phones, tablets, and large screens",
+      "Siri Remote swipes drive the same fixed-focus model as Android TV",
+      "iOS and tvOS builds in App Store review",
     ],
-    tags: ["Compose Multiplatform", "Kotlin", "iOS", "Adaptive UI"],
-    featured: true,
+    tags: ["Compose Multiplatform", "Kotlin", "tvOS"],
     cover: "/img/cover-cmp.svg",
+  },
+  {
+    title: "Subscriptions on Three Stores",
+    blurb:
+      "Auto-renewing subscriptions on Google Play, Amazon, and the App Store, with access gated on entitlements the server has verified.",
+    platforms: ["Android", "Fire TV", "iOS", "tvOS"],
+    inReview: ["iOS", "tvOS"],
+    highlights: [
+      "StoreKit 2 (App Store builds in review), Google Play Billing, and Amazon IAP behind one interface",
+      "On Play and Amazon: free trials, proration on upgrade and downgrade, grace periods, and restore",
+      "Server-side verification with Play RTDN and Amazon RTN / RVS",
+      "D-pad-friendly paywall; Amazon IAP shipped in multiple Fire TV apps",
+    ],
+    tags: ["StoreKit 2", "Google Play Billing", "Amazon IAP"],
+    cover: "/img/cover-billing.svg",
   },
   {
     title: "Live-Streaming SDK",
     blurb:
-      "A Leanback + mobile-compatible SDK powering live streaming for partner apps across Android TV, Fire TV, and mobile.",
-    platforms: ["Android TV", "Fire TV", "Mobile"],
+      "A Leanback and mobile-compatible Kotlin SDK that powers a partner's live streaming on Android TV, Fire TV, and mobile.",
+    platforms: ["Android", "Android TV", "Fire TV"],
     highlights: [
-      "Live HLS playback built on Media3 / ExoPlayer",
-      "One SDK spanning Leanback TV and mobile surfaces",
+      "Kotlin SDK that works with both Leanback TV and mobile apps",
+      "Also integrated by partners on mobile and connected platforms",
     ],
-    tags: ["Media3", "ExoPlayer", "Leanback", "HLS"],
+    tags: ["Kotlin SDK", "Leanback", "Android TV"],
     cover: "/img/cover-live.svg",
   },
   {
     title: "Streaming Media App",
     blurb:
-      "Shipped UI, Media3 / ExoPlayer playback, and D-pad navigation across Android TV, Fire TV, and phone builds.",
-    platforms: ["Android TV", "Fire TV", "Mobile"],
+      "UI, Media3 / ExoPlayer playback, and D-pad navigation for a streaming app's phone, Android TV, and Fire TV builds, live on Google Play and the Amazon Appstore.",
+    platforms: ["Android", "Android TV", "Fire TV"],
     highlights: [
-      "HLS, Widevine DRM, and WebVTT subtitles",
-      "D-pad navigation tuned for the TV experience",
+      "Media3 / ExoPlayer playback on phone and TV",
+      "D-pad navigation on Android TV and Fire TV",
     ],
-    tags: ["Media3", "Widevine DRM", "Android TV"],
+    tags: ["Media3", "Android TV", "Fire TV"],
     cover: "/img/cover-media.svg",
-  },
-  {
-    title: "Streaming App — Fire TV",
-    blurb:
-      "A partner streaming app on Fire TV with Google Play and Amazon In-App Purchases integrated end to end.",
-    platforms: ["Fire TV"],
-    highlights: [
-      "Google Play and Amazon IAP integration",
-      "Fire TV–optimized navigation and UX",
-    ],
-    tags: ["Fire TV", "In-App Purchases"],
-    cover: "/img/cover-firetv.svg",
   },
 ];
 
@@ -332,19 +303,21 @@ export const openSource: OpenSourceItem[] = [
     name: "RokuFocus",
     repo: "roku-focus-list",
     description:
-      "A Jetpack Compose library for Roku-style fixed-focus D-pad navigation on Android TV / Fire TV, distilled from production OTT work — grid layouts, wrap-around, and key-repeat handling.",
-    tags: ["Jetpack Compose", "Android TV", "JitPack"],
+      "A Jetpack Compose library for Roku-style fixed-focus D-pad navigation on Android TV and Fire TV: grid layouts, wrap-around, key-repeat, and predictable focus traversal. Extended to Apple TV through Compose Multiplatform with Siri Remote swipe handling.",
+    tags: ["Jetpack Compose", "Compose Multiplatform", "Android TV", "tvOS", "JitPack"],
     href: "https://github.com/souravnoobcoder/roku-focus-list",
     license: "Apache-2.0",
     demo: "/rokufocus.html",
+    cover: "/img/cover-rokufocus.svg",
   },
   {
     name: "adb-dashboard",
     repo: "adb-dashboard",
     description:
-      "A local web dashboard (Python / FastAPI + JS) for managing Android devices over ADB — wireless pairing, screen recording, APK install, an interactive shell, and live device telemetry.",
+      "A local web dashboard (Python / FastAPI + JS) for managing Android devices over ADB: wireless pairing, screen recording, APK install, and an interactive shell.",
     tags: ["Python", "FastAPI", "JavaScript", "ADB"],
     href: "https://github.com/souravnoobcoder/adb-dashboard",
+    cover: "/img/cover-adb.svg",
   },
 ];
 
@@ -352,5 +325,5 @@ export const education: Education = {
   degree: "Bachelor of Computer Applications (BCA)",
   school: "Shri Guru Ram Rai University (SGRRU)",
   period: "2020 – 2023",
-  detail: "8.43 / 10 GPA",
+  detail: "8.43 GPA",
 };

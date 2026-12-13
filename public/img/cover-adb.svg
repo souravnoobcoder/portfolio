@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="A phone connected to a terminal window">
+<defs>
+<radialGradient id="g" cx="50%" cy="45%" r="62%"><stop offset="0" stop-color="#262b36"/><stop offset="55%" stop-color="#0e1014"/><stop offset="100%" stop-color="#0b0c0e"/></radialGradient>
+<pattern id="d" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#fff" opacity=".05"/></pattern>
+</defs>
+<rect width="640" height="360" fill="url(#g)"/><rect width="640" height="360" fill="url(#d)"/>
+<g fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="84" y="70" width="112" height="220" rx="18" stroke="#e2e8f0" fill="#e2e8f0" fill-opacity=".06"/>
+<path d="M124 88h32" stroke="#e2e8f0" stroke-opacity=".5" stroke-width="4"/>
+<path d="M196 180h70" stroke="#e2e8f0" stroke-opacity=".6" stroke-dasharray="3 9" stroke-width="3"/>
+<rect x="266" y="70" width="300" height="220" rx="10" stroke="#e2e8f0" stroke-opacity=".55" fill="#e2e8f0" fill-opacity=".05"/>
+<path d="M266 104h300" stroke="#e2e8f0" stroke-opacity=".3"/>
+<circle cx="286" cy="87" r="4" fill="#e2e8f0" fill-opacity=".5" stroke="none"/><circle cx="302" cy="87" r="4" fill="#e2e8f0" fill-opacity=".5" stroke="none"/>
+<path d="M290 134l14 12-14 12" stroke="#e2e8f0" stroke-width="4"/>
+<path d="M322 146h120" stroke="#e2e8f0" stroke-width="8"/>
+<path d="M290 190h200M290 216h150M290 242h180" stroke="#94a3b8" stroke-opacity=".5" stroke-width="8"/>
+</g>
+</svg>

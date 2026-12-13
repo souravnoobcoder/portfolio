@@ -33,7 +33,8 @@ if (!chrome) {
 }
 
 function run(args) {
-  execFileSync(chrome, args, { stdio: "inherit" });
+  // The templates load the site's font and cover art from ../public over file://.
+  execFileSync(chrome, ["--allow-file-access-from-files", ...args], { stdio: "inherit" });
 }
 
 // 1) Resume → PDF
@@ -56,6 +57,7 @@ run([
   "--headless=new",
   "--disable-gpu",
   "--hide-scrollbars",
+    "--virtual-time-budget=5000",
   "--default-background-color=00000000",
   "--force-device-scale-factor=1",
   "--window-size=1200,630",
@@ -77,10 +79,16 @@ for (const { file, size } of icons) {
     "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
+    "--virtual-time-budget=5000",
     "--force-device-scale-factor=1",
-    `--window-size=${size},${size}`,
+    "--window-size=512,512",
     `--screenshot=${resolve(root, "public", file)}`,
     iconHtml,
   ]);
+  // Headless Chrome won't open a window narrower than 500px, so render at 512 and shrink.
+  // shortcut: sips is macOS only, use another resizer if this ever runs in CI on Linux.
+  if (size !== 512) {
+    execFileSync("sips", ["-Z", String(size), resolve(root, "public", file)], { stdio: "ignore" });
+  }
   console.log(`✓ wrote public/${file}`);
 }
