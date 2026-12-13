@@ -11,6 +11,7 @@ export function Navbar() {
 
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const skipFocusRestore = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -49,24 +50,28 @@ export function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  // Mobile menu behaves like a dialog: lock background scroll, move focus into
-  // the panel, trap Tab within it, close on Escape, and restore focus on close.
+  // Mobile menu: lock background scroll, move focus into the panel, keep Tab
+  // within it and its toggle, close on Escape, and restore focus on close.
   useEffect(() => {
     if (!open) return;
 
     const previouslyFocused = toggleRef.current;
-    document.body.style.overflow = "hidden";
+    // On the root: html has overflow-x: clip, so overflow on body never reaches the viewport.
+    document.documentElement.style.overflow = "hidden";
+    const wide = window.matchMedia("(min-width: 768px)");
+    const onWide = () => wide.matches && setOpen(false);
+    wide.addEventListener("change", onWide);
 
     const panel = panelRef.current;
+    // The toggle sits outside the panel but must stay in the trap so Shift+Tab can reach it.
     const focusables = () =>
-      Array.from(
-        panel?.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled])',
-        ) ?? [],
-      );
+      [
+        previouslyFocused,
+        ...(panel?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []),
+      ].filter((el): el is HTMLElement => el !== null);
 
     // Focus the first interactive element once the panel mounts.
-    const raf = requestAnimationFrame(() => focusables()[0]?.focus());
+    const raf = requestAnimationFrame(() => focusables()[1]?.focus());
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -92,30 +97,34 @@ export function Navbar() {
     return () => {
       cancelAnimationFrame(raf);
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-      previouslyFocused?.focus();
+      document.documentElement.style.overflow = "";
+      wide.removeEventListener("change", onWide);
+      // A nav link was chosen: let the browser move to its section instead of back to the toggle.
+      if (!skipFocusRestore.current) previouslyFocused?.focus();
+      skipFocusRestore.current = false;
     };
   }, [open]);
 
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
+        "fixed inset-x-0 top-0 z-50 transition-colors duration-150",
         scrolled
-          ? "border-b border-line/80 bg-bg/80 backdrop-blur-xl"
+          ? "border-b border-line bg-bg"
           : "border-b border-transparent",
       )}
     >
-      <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+      <nav className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-5 sm:px-8">
         <a
           href="#top"
-          className="group flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-fg"
-          aria-label={`${profile.name} — back to top`}
+          className={cn(
+            "font-display text-lg text-fg transition-opacity duration-300",
+            // The hero already says the name; the bar takes over once it has scrolled away.
+            scrolled ? "opacity-100" : "opacity-0 focus-visible:opacity-100",
+          )}
+          aria-label={`${profile.name}, back to top`}
         >
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-line bg-surface text-accent transition-colors group-hover:border-accent/50">
-            SR
-          </span>
-          <span className="hidden sm:inline">{profile.name}</span>
+          {profile.name}
         </a>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -125,7 +134,7 @@ export function Navbar() {
                 href={link.href}
                 aria-current={active === link.href ? "true" : undefined}
                 className={cn(
-                  "relative rounded-full px-3 py-2 text-sm transition-colors",
+                  "relative px-3.5 py-2 text-[0.95rem] font-medium transition-colors",
                   active === link.href ? "text-fg" : "text-muted hover:text-fg",
                 )}
               >
@@ -133,7 +142,7 @@ export function Navbar() {
                   <motion.span
                     layoutId="nav-active-pill"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-line bg-surface"
+                    className="absolute inset-x-3.5 bottom-0.5 h-0.5 bg-fg"
                     aria-hidden="true"
                   />
                 ) : null}
@@ -148,7 +157,7 @@ export function Navbar() {
             href={profile.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden items-center gap-2 rounded-lg border border-line bg-surface px-3.5 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 hover:text-accent sm:inline-flex"
+            className="hidden h-10 items-center gap-2 rounded-[var(--radius-control)] border border-fg/40 px-4 text-sm font-semibold text-fg sm:inline-flex"
           >
             <FileText size={15} aria-hidden="true" />
             Resume
@@ -157,7 +166,7 @@ export function Navbar() {
             ref={toggleRef}
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-fg md:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-control)] border border-fg/40 text-fg md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -172,22 +181,22 @@ export function Navbar() {
           <motion.div
             id="mobile-menu"
             ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site navigation"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden border-b border-line bg-bg/95 backdrop-blur-xl md:hidden"
+            className="overflow-hidden border-b border-line bg-bg md:hidden"
           >
-            <ul className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-5 py-4 sm:px-8">
+            <ul className="mx-auto flex w-full max-w-7xl flex-col px-5 pb-5 sm:px-8">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-3 py-3 text-base text-muted transition-colors hover:bg-surface hover:text-fg"
+                    onClick={() => {
+                      skipFocusRestore.current = true;
+                      setOpen(false);
+                    }}
+                    className="font-wide block border-b border-line py-3 text-xl font-semibold text-fg"
                   >
                     {link.label}
                   </a>
@@ -199,10 +208,10 @@ export function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  className="mt-1 flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-3 text-base font-medium text-accent"
+                  className="mt-4 flex items-center gap-2 rounded-[var(--radius-control)] bg-fg px-4 py-3 text-base font-semibold text-bg"
                 >
                   <FileText size={16} aria-hidden="true" />
-                  Download Resume
+                  Resume
                 </a>
               </li>
             </ul>

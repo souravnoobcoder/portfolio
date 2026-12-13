@@ -21,7 +21,7 @@
         font-family: "Helvetica Neue", Arial, sans-serif;
         color: #1a1d21;
         font-size: 10px;
-        line-height: 1.38;
+        line-height: 1.34;
       }
       .name {
         font-size: 23px;
@@ -56,7 +56,7 @@
         color: #0e9f6e;
         border-bottom: 1.2px solid #d9efe6;
         padding-bottom: 3px;
-        margin: 11px 0 6px;
+        margin: 9px 0 5px;
       }
       .summary {
         color: #33383d;
@@ -142,12 +142,14 @@
 
     <h2>Professional Summary</h2>
     <p class="summary">
-      Senior Android Developer with 4+ years building high-performance apps and cross-platform SDKs in Kotlin,
-      Jetpack Compose, and Clean Architecture. Architected a single Compose panel SDK that runs inside the video
-      players of tier-1 US sports &amp; entertainment streaming platforms — serving millions of viewers — backed by a
-      Kotlin Multiplatform data layer adopted by the iOS, tvOS, and web teams. Strong in MVVM and multi-module
-      architecture, coroutines / Flow, Media3 / ExoPlayer playback (HLS, Widevine DRM, subtitles), in-app purchases,
-      and partner-facing SDK delivery.
+      Senior Android Developer with 4+ years building mobile apps, Android TV / Fire TV apps, and SDKs in Kotlin,
+      Jetpack Compose, and Clean Architecture. Architected the Compose panel SDK that renders inside the video player
+      of tier-1 US sports &amp; entertainment streaming apps, serving millions of viewers. Ships a streaming app from one
+      Compose Multiplatform codebase to Android, Android TV and Fire TV, with iOS and Apple TV builds in App Store review, and wrote a shared Kotlin
+      Multiplatform business layer adopted by the iOS, tvOS, and web teams. Strong in MVVM, multi-module architecture,
+      coroutines / Flow, Media3 / ExoPlayer (HLS, Widevine DRM, ad insertion), D-pad navigation, and subscription billing
+      across StoreKit 2, Google Play, and Amazon with server-side verification. 97% crash-free rate from stability work;
+      one-command releases with Fastlane and GitHub Actions.
     </p>
 
     <h2>Experience</h2>
@@ -159,11 +161,15 @@
       </div>
       <div class="meta">Noida, India</div>
       <ul>
-        <li>Architected a single Jetpack Compose panel SDK running across Android TV, Fire TV, and Android mobile with platform-adaptive UI — in production inside the video players of tier-1 US sports &amp; entertainment streaming platforms, serving millions of viewers; additional partner integrations in progress.</li>
-        <li>Wrote the SDK's entire data / business-logic layer in Kotlin Multiplatform, adopted by the iOS, tvOS, and web panel teams — one implementation of the APIs and business rules instead of four platform rewrites.</li>
-        <li>Led migration of an OTT streaming app from Jetpack Compose to Compose Multiplatform — one codebase targeting Android mobile, Android TV, Fire TV, and iOS (pre-release), with adaptive layouts for tablets and iPad.</li>
-        <li>Built a Leanback + mobile-compatible SDK powering live streaming for partner streaming apps across Android TV, Fire TV, and mobile; delivered Media3 / ExoPlayer playback (HLS, Widevine DRM, subtitles) and D-pad navigation, and integrated Google Play and Amazon In-App Purchases on a Fire TV streaming app.</li>
-        <li>Partner with US-based engineering teams across time zones; author integration guides and sample apps, and ship versioned, backwards-compatible SDK releases guarded by unit, Compose UI, and screenshot tests plus code reviews.</li>
+        <li>Architected a single Jetpack Compose panel SDK for Android TV, Fire TV, and mobile with platform-adaptive UI, distributed to external partners; in production inside the video player of two tier-1 US sports &amp; entertainment streaming apps, serving millions of viewers, with a third partner in progress.</li>
+        <li>Wrote the SDK's entire data / business-logic layer in Kotlin Multiplatform, adopted by the iOS, tvOS, and web panel teams: one implementation of API contracts, caching, and business rules instead of four rewrites.</li>
+        <li>Led a streaming app's migration to Compose Multiplatform: one codebase for Android mobile, Android TV, Fire TV, iOS, and tvOS (iOS / tvOS in App Store review); extended my open-source focus library to tvOS for Siri Remote swipes.</li>
+        <li>Integrated auto-renewing subscriptions with StoreKit 2 (iOS / tvOS, in review), Google Play Billing, and Amazon IAP (also in multiple Fire TV apps); on Play and Amazon: free trials, proration, grace periods, restore, and entitlement-gated playback.</li>
+        <li>Built billing verification: Google Play Developer API + RTDN, Amazon RTN with RVS receipt validation, and server-side validation for App Store subscriptions.</li>
+        <li>Built a Leanback + mobile-compatible Kotlin SDK powering a partner's live streaming; delivered UI, Media3 / ExoPlayer playback, and D-pad navigation for a streaming app's phone, Android TV, and Fire TV builds.</li>
+        <li>Fixed a black-screen playback failure on Samsung TV through player buffer tuning, unblocking another team stuck on it for two months.</li>
+        <li>Automated Google Play and Amazon Appstore releases with Fastlane and GitHub Actions (signing, versioning, staged rollout): a multi-hour manual release became one command.</li>
+        <li>Work with US-based partner teams across time zones: integration guides, sample apps, code reviews, and versioned releases guarded by unit, Compose UI, and screenshot tests.</li>
       </ul>
     </div>
 
@@ -174,7 +180,7 @@
       </div>
       <div class="meta">New Delhi, India · Full-time, Hybrid</div>
       <ul>
-        <li>Built TV and second-screen remote-control features using WiFi NSD, sockets, and Android sensors for cross-device pairing with Android TVs.</li>
+        <li>Built device-to-device pairing and TV remote-control features using WiFi NSD, sockets, and Android sensors, with service discovery and reconnection handling.</li>
         <li>Engineered news apps for mobile and Android TV with HLS streaming via ExoPlayer and the YouTube Player API; curated channels and auto-play by category.</li>
         <li>Redesigned a launcher UI/UX with deep linking, increasing user engagement by 35%; resolved critical stability issues to reach a 97% crash-free rate.</li>
       </ul>
@@ -185,10 +191,10 @@
         <span><span class="role">Android Developer</span> — <span class="company">Hitech Global</span></span>
         <span class="period">Apr 2022 – May 2023</span>
       </div>
-      <div class="meta">New Delhi, India · Part-time, Remote</div>
+      <div class="meta">Part-time, Remote</div>
       <ul>
         <li>Contributed to Android TV launcher development (Leanback) and AOSP-related platform tasks.</li>
-        <li>Implemented Android cryptography for secure on-device data handling; developed WebView modules integrating HTML / CSS / JavaScript with native bridges.</li>
+        <li>Implemented Android cryptography for secure on-device data handling; developed WebView modules with native bridges; built a companion news app with HLS via ExoPlayer.</li>
       </ul>
     </div>
 
@@ -205,27 +211,29 @@
     <h2>Technical Skills</h2>
     <div class="skills two-col">
       <div><b>Languages:</b> Kotlin, Java</div>
-      <div><b>Multiplatform:</b> Kotlin Multiplatform (KMP), Compose Multiplatform (CMP), shared KMP data layers</div>
+      <div><b>Multiplatform:</b> KMP, Compose Multiplatform on Android / iOS / tvOS, shared KMP data layers</div>
       <div><b>UI:</b> Jetpack Compose, XML Layouts, Material Design, D-pad / TV UI, adaptive layouts</div>
-      <div><b>Architecture:</b> Clean Architecture, MVVM, Multi-module</div>
+      <div><b>TV Platforms:</b> Android TV, Amazon Fire TV, Apple TV / tvOS, Leanback, custom launchers, AOSP</div>
       <div><b>Media:</b> Media3 / ExoPlayer, HLS, Widevine DRM, Subtitles (WebVTT), ad insertion, AVPlayer (iOS)</div>
+      <div><b>Billing:</b> StoreKit 2, Play Billing, Amazon IAP, trials, proration, entitlements, RTDN, RTN / RVS</div>
+      <div><b>Architecture:</b> Clean Architecture, MVVM, Multi-module, SDK / public API design</div>
       <div><b>Async:</b> Coroutines, Flow / StateFlow, RxJava / RxAndroid</div>
-      <div><b>TV Platforms:</b> Android TV, Amazon Fire TV, Leanback, custom launchers, AOSP</div>
       <div><b>Networking:</b> Ktor Client, REST, WebSockets, WiFi NSD, WiFi P2P</div>
       <div><b>DI &amp; Data:</b> Hilt, Koin, Room, Realm, SQLite, Firebase</div>
-      <div><b>Testing &amp; Tooling:</b> JUnit, Compose UI &amp; screenshot tests, Android Studio, Gradle, Git, Play Console</div>
+      <div><b>Testing:</b> JUnit, Compose UI &amp; screenshot tests, code reviews</div>
+      <div><b>Release &amp; Tooling:</b> Fastlane, GitHub Actions, staged rollout, Gradle, Play / Amazon consoles</div>
     </div>
 
     <h2>Open Source</h2>
     <ul class="os">
-      <li><b>RokuFocus (roku-focus-list)</b> — Jetpack Compose library for Roku-style fixed-focus D-pad navigation on Android TV / Fire TV — grid layouts, wrap-around, key-repeat. Published on JitPack (Apache-2.0).</li>
-      <li><b>adb-dashboard</b> — Local web dashboard (Python / FastAPI + JS) for managing Android devices via ADB — wireless pairing, screen recording, APK install, shell, live device telemetry.</li>
+      <li><b>RokuFocus (roku-focus-list)</b> — Jetpack Compose library for Roku-style fixed-focus D-pad navigation on Android TV / Fire TV: grid layouts, wrap-around, key-repeat; extended to Apple TV via Compose Multiplatform. JitPack, Apache-2.0.</li>
+      <li><b>adb-dashboard</b> — Local web dashboard (Python / FastAPI + JS) for managing Android devices via ADB — wireless pairing, screen recording, APK install, shell.</li>
     </ul>
 
     <h2>Education</h2>
     <div class="edu-row">
       <span><b>Bachelor of Computer Applications (BCA)</b> — Shri Guru Ram Rai University (SGRRU)</span>
-      <span class="period">2020 – 2023 · 8.43 / 10 GPA</span>
+      <span class="period">2020 – 2023 · 8.43 GPA</span>
     </div>
   </body>
 </html>
