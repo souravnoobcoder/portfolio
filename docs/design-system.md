@@ -64,8 +64,9 @@ titles, like a TV home screen. Everything around it is quiet type on the light g
   accounts for its scroll offset.
 - Page jumps to the screen by itself: the keep-in-view effect must use the row's `scrollTo`, never
   `scrollIntoView`, because it also runs on the automatic steps.
-- Auto-step never happens: it rides on the clip's `ended` event (`loop` is off while `auto` is on), so there
-  is none where the clip is not rendered (below `sm`, reduced motion, paused).
+- Auto-step never happens: at `sm` and up it rides on the clip's `ended` event (`loop` is off while `auto` is
+  on); below `sm`, where no clip renders, an 8 s timer does it (`timerQuery`). There is none with reduced
+  motion, and none after the visitor touches the screen.
 - Icons render cropped: headless Chrome will not open a window under 500px wide, so the script renders at 512
   and shrinks with `sips` (macOS only).
 
