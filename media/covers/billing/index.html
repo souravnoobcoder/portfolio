@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0c0e;
+        --ink: #f0f0ee;
+        --dim: #8f908c;
+        --panel: #17181b;
+        --line: #2e3035;
+        --hue: #fbbf24;
+        --focus: #3ddc84;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Roboto", sans-serif; color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(55% 55% at 40% 52%, color-mix(in srgb, var(--hue) 16%, transparent), transparent 70%); }
+
+      /* locked title */
+      #bl-tile { position: absolute; left: 230px; top: 320px; width: 620px; height: 500px; border-radius: 18px; overflow: hidden; border: 4px solid color-mix(in srgb, var(--hue) 45%, transparent); background: var(--panel); }
+      #bl-art {
+        position: absolute; inset: -30px;
+        background:
+          radial-gradient(90% 70% at 80% 10%, color-mix(in srgb, var(--hue) 60%, transparent), transparent 60%),
+          linear-gradient(160deg, color-mix(in srgb, var(--hue) 40%, var(--panel)), color-mix(in srgb, var(--hue) 8%, var(--panel)));
+      }
+      #bl-art::before { content: ""; position: absolute; right: 120px; top: 100px; width: 130px; height: 130px; border-radius: 50%; background: color-mix(in srgb, var(--hue) 70%, var(--ink)); opacity: 0.7; }
+      #bl-art::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: color-mix(in srgb, var(--hue) 28%, #000); opacity: 0.75; clip-path: polygon(0 55%, 16% 28%, 32% 50%, 52% 6%, 72% 44%, 86% 24%, 100% 46%, 100% 100%, 0 100%); }
+      #bl-title { position: absolute; left: 36px; bottom: 26px; font-size: 64px; font-weight: 900; color: color-mix(in srgb, var(--hue) 55%, var(--ink)); }
+      #bl-lock { position: absolute; left: 225px; top: 120px; width: 170px; height: 220px; }
+      #bl-shackle { position: absolute; left: 30px; top: 0; width: 110px; height: 120px; border: 20px solid var(--ink); border-bottom: none; border-radius: 55px 55px 0 0; }
+      #bl-body { position: absolute; left: 0; bottom: 0; width: 170px; height: 135px; border-radius: 24px; background: var(--ink); }
+      #bl-body::after { content: ""; position: absolute; left: 70px; top: 38px; width: 30px; height: 56px; border-radius: 15px; background: var(--ground); }
+      #bl-play { position: absolute; left: 170px; top: 176px; width: 280px; height: 112px; border-radius: 56px; background: var(--ink); color: var(--ground); display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 56px; font-weight: 700; }
+      #bl-play i { width: 0; height: 0; border-left: 34px solid var(--ground); border-top: 21px solid transparent; border-bottom: 21px solid transparent; }
+
+      /* plans */
+      #bl-head { position: absolute; left: 950px; top: 236px; font-size: 44px; font-weight: 700; color: var(--ink); }
+      .plan { position: absolute; left: 950px; width: 460px; height: 230px; border-radius: 20px; background: var(--panel); border: 4px solid var(--line); padding: 34px 40px; }
+      #bl-monthly { top: 320px; }
+      #bl-yearly { top: 590px; }
+      .plan h3 { font-size: 48px; font-weight: 700; }
+      .plan p { margin-top: 14px; font-size: 72px; font-weight: 900; letter-spacing: -1px; }
+      .plan p small { font-size: 40px; font-weight: 500; color: var(--dim); letter-spacing: 0; margin-left: 6px; }
+      .slot { position: absolute; right: 40px; top: 77px; width: 76px; height: 76px; }
+      .radio { position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--line); }
+      #bl-spin { position: absolute; inset: 0; border-radius: 50%; border: 8px solid color-mix(in srgb, var(--hue) 22%, transparent); border-top-color: var(--hue); }
+      #bl-done { position: absolute; inset: 0; border-radius: 50%; background: var(--hue); }
+      .check { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .check path { fill: none; stroke: var(--ground); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+
+      #bl-frame { position: absolute; left: 932px; top: 302px; width: 496px; height: 266px; border-radius: 30px; border: 8px solid var(--focus); box-shadow: 0 0 60px -8px color-mix(in srgb, var(--focus) 70%, transparent); }
+
+      /* verification */
+      #bl-wire { position: absolute; left: 1414px; top: 703px; width: 142px; height: 0; border-top: 5px dashed #4a4c52; }
+      #bl-dot { position: absolute; left: 1396px; top: 685px; width: 40px; height: 40px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 24px color-mix(in srgb, var(--hue) 70%, transparent); }
+      #bl-server { position: absolute; left: 1556px; top: 605px; width: 150px; height: 200px; display: flex; flex-direction: column; gap: 10px; }
+      .unit { flex: 1; border-radius: 10px; border: 5px solid var(--line); background: var(--panel); position: relative; }
+      .unit b { position: absolute; left: 16px; top: 17px; width: 18px; height: 18px; border-radius: 50%; background: var(--line); }
+      .unit::after { content: ""; position: absolute; left: 50px; right: 18px; top: 23px; height: 6px; border-radius: 3px; background: var(--line); }
+      #bl-token { position: absolute; left: 1603px; top: 677px; width: 56px; height: 56px; border-radius: 50%; background: var(--hue); }
+      #bl-ok { position: absolute; left: 1524px; top: 822px; width: 214px; text-align: center; font-size: 44px; font-weight: 700; color: var(--hue); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0" data-layout-allow-overflow>
+        <div class="glow"></div>
+        <div id="bl-tile">
+          <div id="bl-art"></div>
+          <div id="bl-title">Premium</div>
+          <div id="bl-play"><i></i>Play</div>
+          <div id="bl-lock"><div id="bl-shackle"></div><div id="bl-body"></div></div>
+        </div>
+
+        <div id="bl-head">Choose a plan</div>
+        <div id="bl-monthly" class="plan">
+          <h3>Monthly</h3><p>$4.99<small>/mo</small></p>
+          <div class="slot"><div class="radio"></div></div>
+        </div>
+        <div id="bl-yearly" class="plan">
+          <h3>Yearly</h3><p>$39.99<small>/yr</small></p>
+          <div class="slot">
+            <div id="bl-radio" class="radio"></div>
+            <div id="bl-spin"></div>
+            <div id="bl-done"><svg class="check" viewBox="0 0 76 76"><path id="bl-done-path" d="M22 39 L33 50 L55 27" /></svg></div>
+          </div>
+        </div>
+        <div id="bl-frame"></div>
+
+        <div id="bl-wire"></div>
+        <div id="bl-server"><div class="unit"><b></b></div><div class="unit"><b></b></div><div class="unit"><b></b></div></div>
+        <div id="bl-dot"></div>
+        <div id="bl-token"><svg class="check" viewBox="0 0 56 56"><path d="M16 29 L24 37 L40 20" style="stroke-width:7" /></svg></div>
+        <div id="bl-ok">Verified</div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const ROW = 270; // monthly card top -> yearly card top
+      const LOCKED = "blur(14px) brightness(0.5) saturate(0.7)";
+      const OPEN = "blur(0px) brightness(1) saturate(1)";
+      const leds = gsap.utils.toArray("#bl-server .unit b");
+      const units = gsap.utils.toArray("#bl-server .unit");
+
+      gsap.set("#bl-art", { filter: LOCKED });
+      gsap.set("#bl-yearly", { opacity: 0.55 });
+      gsap.set(["#bl-play", "#bl-spin", "#bl-done", "#bl-dot", "#bl-token", "#bl-ok"], { opacity: 0 });
+      gsap.set("#bl-done-path", { strokeDasharray: 50, strokeDashoffset: 50 });
+
+      const press = (at) =>
+        tl.fromTo("#bl-frame", { scale: 1 }, { scale: 0.96, duration: 0.07, ease: "power2.out" }, at)
+          .to("#bl-frame", { scale: 1, duration: 0.18, ease: "power3.out" }, at + 0.07);
+
+      // D-pad down: focus glides to Yearly
+      press(0.8);
+      tl.to("#bl-frame", { y: ROW, duration: 0.45, ease: "expo.out" }, 0.8)
+        .to("#bl-monthly", { opacity: 0.55, duration: 0.2 }, 0.8)
+        .to("#bl-yearly", { opacity: 1, duration: 0.2 }, 0.85);
+
+      // OK: the card is pressed and selected
+      press(1.7);
+      tl.fromTo("#bl-yearly", { scale: 1 }, { scale: 0.97, duration: 0.07, ease: "power2.out" }, 1.7)
+        .to("#bl-yearly", { scale: 1, duration: 0.3, ease: "power4.out" }, 1.77)
+        .to("#bl-yearly", { borderColor: "#fbbf24", backgroundColor: "#2a2414", duration: 0.25 }, 1.72);
+
+      // purchase pending: radio turns into a spinner
+      tl.to("#bl-radio", { opacity: 0, duration: 0.15 }, 1.95)
+        .to("#bl-spin", { opacity: 1, duration: 0.15 }, 1.95)
+        .fromTo("#bl-spin", { rotation: 0 }, { rotation: 900, duration: 2.6, ease: "none" }, 1.95);
+
+      // receipt goes to the server
+      tl.fromTo("#bl-dot", { scale: 0 }, { scale: 1, duration: 0.2, ease: "power4.out" }, 2.75)
+        .to("#bl-dot", { opacity: 1, duration: 0.1 }, 2.75)
+        .to("#bl-dot", { x: 220, duration: 0.55, ease: "power2.inOut" }, 2.9)
+        .to("#bl-dot", { opacity: 0, scale: 0.4, duration: 0.12 }, 3.4)
+        .to(units, { borderColor: "#fbbf24", duration: 0.15, stagger: 0.07 }, 3.42)
+        .to(leds, { backgroundColor: "#fbbf24", duration: 0.15, stagger: 0.07 }, 3.42);
+
+      // Verified comes back
+      tl.fromTo("#bl-ok", { y: 24 }, { y: 0, duration: 0.5, ease: "expo.out" }, 3.75)
+        .to("#bl-ok", { opacity: 1, duration: 0.25 }, 3.75)
+        .fromTo("#bl-token", { scale: 0.3 }, { scale: 1, duration: 0.3, ease: "power4.out" }, 3.75)
+        .to("#bl-token", { opacity: 1, duration: 0.12 }, 3.75)
+        .to("#bl-token", { x: -299, duration: 0.5, ease: "power3.inOut" }, 4.0)
+        .to("#bl-token", { opacity: 0, duration: 0.1 }, 4.45)
+        .to("#bl-spin", { opacity: 0, duration: 0.1 }, 4.45)
+        .to("#bl-done", { opacity: 1, duration: 0.1 }, 4.45)
+        .fromTo("#bl-done", { scale: 0.7 }, { scale: 1, duration: 0.4, ease: "expo.out" }, 4.45)
+        .to("#bl-done-path", { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, 4.5);
+
+      // entitlement granted: padlock opens, the title clears
+      tl.to("#bl-shackle", { y: -40, duration: 0.4, ease: "expo.out" }, 4.75)
+        .to("#bl-lock", { scale: 0.8, opacity: 0, duration: 0.3, ease: "power3.in" }, 5.05)
+        .to("#bl-art", { filter: OPEN, duration: 0.7, ease: "power2.out" }, 4.95)
+        .fromTo("#bl-play", { scale: 0.85 }, { scale: 1, duration: 0.5, ease: "expo.out" }, 5.35)
+        .to("#bl-play", { opacity: 1, duration: 0.2 }, 5.35);
+
+      // reset to the locked paywall
+      const R = 6.75;
+      tl.to("#bl-play", { opacity: 0, duration: 0.15 }, R)
+        .to("#bl-art", { filter: LOCKED, duration: 0.4, ease: "power2.inOut" }, R)
+        .to("#bl-lock", { scale: 1, opacity: 1, duration: 0.35, ease: "power4.out" }, R + 0.15)
+        .to("#bl-shackle", { y: 0, duration: 0.25, ease: "power3.in" }, R + 0.4)
+        .to("#bl-ok", { opacity: 0, duration: 0.2 }, R)
+        .to(units, { borderColor: "#2e3035", duration: 0.25 }, R)
+        .to(leds, { backgroundColor: "#2e3035", duration: 0.25 }, R)
+        .to("#bl-done", { opacity: 0, duration: 0.2 }, R)
+        .to("#bl-radio", { opacity: 1, duration: 0.2 }, R)
+        .to("#bl-yearly", { borderColor: "#2e3035", backgroundColor: "#17181b", duration: 0.25 }, R);
+      // invisible leftovers go back to their t=0 values so the last frame matches the first
+      tl.set("#bl-done-path", { strokeDashoffset: 50 }, R + 0.3)
+        .set("#bl-done", { scale: 0.7 }, R + 0.3)
+        .set("#bl-dot", { x: 0, scale: 0 }, R)
+        .set("#bl-token", { x: 0, scale: 0.3 }, R)
+        .set("#bl-spin", { rotation: 0 }, R)
+        .set("#bl-play", { scale: 0.85 }, R + 0.3)
+        .set("#bl-ok", { y: 24 }, R + 0.3);
+      // D-pad up: focus back on Monthly
+      press(7.2);
+      tl.to("#bl-frame", { y: 0, duration: 0.45, ease: "expo.out" }, 7.2)
+        .to("#bl-yearly", { opacity: 0.55, duration: 0.2 }, 7.2)
+        .to("#bl-monthly", { opacity: 1, duration: 0.2 }, 7.25);
+      tl.set({}, {}, 8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

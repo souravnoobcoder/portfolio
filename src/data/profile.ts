@@ -240,7 +240,7 @@ export const projects: Project[] = [
       "Public API is versioned and backwards-compatible, with unit, Compose UI, and screenshot tests",
     ],
     tags: ["Jetpack Compose", "KMP", "SDK design"],
-    cover: "/img/cover-panel-sdk.svg",
+    cover: "cover-panel-sdk",
   },
   {
     title: "Streaming App on Compose Multiplatform",
@@ -255,7 +255,7 @@ export const projects: Project[] = [
       "iOS and tvOS builds in App Store review",
     ],
     tags: ["Compose Multiplatform", "Kotlin", "tvOS"],
-    cover: "/img/cover-cmp.svg",
+    cover: "cover-cmp",
   },
   {
     title: "Subscriptions on Three Stores",
@@ -270,7 +270,7 @@ export const projects: Project[] = [
       "D-pad-friendly paywall; Amazon IAP shipped in multiple Fire TV apps",
     ],
     tags: ["StoreKit 2", "Google Play Billing", "Amazon IAP"],
-    cover: "/img/cover-billing.svg",
+    cover: "cover-billing",
   },
   {
     title: "Live-Streaming SDK",
@@ -282,7 +282,7 @@ export const projects: Project[] = [
       "Also integrated by partners on mobile and connected platforms",
     ],
     tags: ["Kotlin SDK", "Leanback", "Android TV"],
-    cover: "/img/cover-live.svg",
+    cover: "cover-live",
   },
   {
     title: "Streaming Media App",
@@ -294,7 +294,7 @@ export const projects: Project[] = [
       "D-pad navigation on Android TV and Fire TV",
     ],
     tags: ["Media3", "Android TV", "Fire TV"],
-    cover: "/img/cover-media.svg",
+    cover: "cover-media",
   },
 ];
 
@@ -308,7 +308,7 @@ export const openSource: OpenSourceItem[] = [
     href: "https://github.com/souravnoobcoder/roku-focus-list",
     license: "Apache-2.0",
     demo: "/rokufocus.html",
-    cover: "/img/cover-rokufocus.svg",
+    cover: "cover-rokufocus",
   },
   {
     name: "adb-dashboard",
@@ -317,7 +317,7 @@ export const openSource: OpenSourceItem[] = [
       "A local web dashboard (Python / FastAPI + JS) for managing Android devices over ADB: wireless pairing, screen recording, APK install, and an interactive shell.",
     tags: ["Python", "FastAPI", "JavaScript", "ADB"],
     href: "https://github.com/souravnoobcoder/adb-dashboard",
-    cover: "/img/cover-adb.svg",
+    cover: "cover-adb",
   },
 ];
 

@@ -36,3 +36,8 @@ pnpm-debug.log*
 
 # editor / harness state
 .claude
+
+# hyperframes working files (sources in media/covers/*/index.html are kept)
+media/covers/*/.hyperframes
+media/covers/*/renders
+media/covers/*/node_modules

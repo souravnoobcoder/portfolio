@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #0b0c0e;
+        --ink: #f0f0ee;
+        --dim: #8f908c;
+        --panel: #17181b;
+        --line: #2e3035;
+        --hue: #fb7185;
+        --focus: #3ddc84;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Roboto", sans-serif; color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; inset: 0; background: radial-gradient(55% 55% at 46% 50%, color-mix(in srgb, var(--hue) 16%, transparent), transparent 70%); }
+
+      /* TV */
+      #lv-tv { position: absolute; left: 210px; top: 196px; width: 1100px; height: 640px; border-radius: 22px; background: #111214; border: 6px solid var(--line); }
+      #lv-tv-screen { position: absolute; left: 14px; top: 14px; width: 1060px; height: 600px; border-radius: 10px; overflow: hidden; }
+      #lv-neck { position: absolute; left: 700px; top: 836px; width: 120px; height: 34px; background: var(--line); }
+      #lv-foot { position: absolute; left: 590px; top: 868px; width: 340px; height: 14px; border-radius: 7px; background: var(--line); }
+
+      /* the stream picture: two ridge layers that pan while playing (period 530px, so a whole period lands back on itself) */
+      .pic { position: absolute; left: 0; top: 0; width: 1060px; height: 600px; overflow: hidden;
+        background: linear-gradient(180deg, color-mix(in srgb, var(--hue) 34%, var(--ground)) 0%, color-mix(in srgb, var(--hue) 10%, var(--ground)) 75%); }
+      .sun { position: absolute; right: 250px; top: 80px; width: 150px; height: 150px; border-radius: 50%; background: color-mix(in srgb, var(--hue) 65%, var(--ink)); opacity: 0.6; }
+      .pan { position: absolute; left: 0; background-repeat: repeat-x; }
+      .far { bottom: 150px; width: 1700px; height: 260px; background-size: 530px 260px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 530 260' preserveAspectRatio='none'%3E%3Cpath d='M0 150 L90 80 L170 130 L270 40 L380 120 L460 70 L530 150 V260 H0Z' fill='%235f2f38'/%3E%3C/svg%3E"); }
+      .near { bottom: 0; width: 2200px; height: 330px; background-size: 530px 330px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 530 330' preserveAspectRatio='none'%3E%3Cpath d='M0 140 L120 70 L230 120 L330 40 L440 110 L530 140 V330 H0Z' fill='%23361e23'/%3E%3C/svg%3E"); }
+      .dim { position: absolute; inset: 0; background: var(--ground); opacity: 0; }
+      .pz { position: absolute; left: 445px; top: 175px; width: 170px; height: 170px; border-radius: 50%; background: rgba(11, 12, 14, 0.7); border: 6px solid var(--ink); opacity: 0; display: flex; align-items: center; justify-content: center; gap: 20px; }
+      .pz i { display: block; width: 24px; height: 72px; border-radius: 6px; background: var(--ink); }
+
+      .count { position: absolute; display: flex; align-items: center; gap: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      #lv-t-count { left: 34px; top: 30px; padding: 12px 26px 12px 20px; border-radius: 44px; background: rgba(11, 12, 14, 0.6); font-size: 44px; line-height: 52px; }
+      .who { position: relative; width: 34px; height: 40px; flex: none; }
+      .who::before { content: ""; position: absolute; left: 8px; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); }
+      .who::after { content: ""; position: absolute; left: 0; bottom: 0; width: 34px; height: 18px; border-radius: 17px 17px 4px 4px; background: var(--ink); }
+      .num { display: flex; }
+      .digit { display: block; height: 1lh; overflow: hidden; }
+      .roll { display: flex; flex-direction: column; }
+
+      /* control bar */
+      .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; background: linear-gradient(180deg, transparent, rgba(11, 12, 14, 0.9) 45%); }
+      #lv-t-pp { position: absolute; left: 34px; top: 487px; width: 196px; height: 76px; border-radius: 38px; background: rgba(240, 240, 238, 0.12); border: 4px solid rgba(240, 240, 238, 0.28); }
+      .ppl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 40px; font-weight: 700; }
+      .ic-pause { display: flex; gap: 8px; } .ic-pause i { display: block; width: 10px; height: 32px; border-radius: 3px; background: var(--ink); }
+      .ic-play { width: 0; height: 0; border-left: 28px solid var(--ink); border-top: 17px solid transparent; border-bottom: 17px solid transparent; }
+      #lv-t-play { opacity: 0; }
+
+      /* segment strip: blocks ride a belt that shifts one slot per arriving chunk; the head sits on the live edge */
+      .strip { position: absolute; width: 560px; height: 96px; }
+      #lv-t-strip { left: 266px; top: 477px; }
+      .win { position: absolute; left: 0; top: 0; width: 520px; height: 96px; overflow: hidden;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px); mask-image: linear-gradient(90deg, transparent, #000 90px); }
+      .belt { position: absolute; left: 0; top: 10px; }
+      .seg { position: absolute; top: 0; width: 56px; height: 52px; border-radius: 9px; background: color-mix(in srgb, var(--hue) 62%, var(--panel)); }
+      .veil { position: absolute; left: 0; top: 0; width: 520px; height: 96px; background: rgba(11, 12, 14, 0.66); transform-origin: 100% 50%; }
+      .rail { position: absolute; left: 0; top: 74px; width: 520px; height: 10px; border-radius: 5px; background: var(--line); }
+      .fill { position: absolute; inset: 0; border-radius: 5px; background: var(--hue); transform-origin: 0 50%; }
+      .head { position: absolute; left: 515px; top: 0; width: 10px; height: 82px; border-radius: 5px; background: var(--ink); }
+      .head::after { content: ""; position: absolute; left: -11px; top: 63px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); }
+
+      .badge { position: absolute; border: 5px solid var(--hue); display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: 2px; color: var(--ground); }
+      .badge .bf { position: absolute; inset: -1px; border-radius: inherit; background: var(--hue); }
+      .badge .txt { position: relative; display: flex; align-items: center; gap: 12px; }
+      .badge .dot { width: 16px; height: 16px; border-radius: 50%; background: currentColor; }
+      #lv-t-badge { left: 830px; top: 487px; width: 196px; height: 76px; border-radius: 38px; font-size: 44px; }
+
+      #lv-focus { position: absolute; left: 818px; top: 475px; width: 220px; height: 100px; border-radius: 50px; border: 7px solid var(--focus); box-shadow: 0 0 50px -6px color-mix(in srgb, var(--focus) 70%, transparent); }
+
+      /* phone: same player, mirrored at phone scale */
+      #lv-ph { position: absolute; left: 1390px; top: 266px; width: 320px; height: 500px; border-radius: 46px; background: #111214; border: 6px solid var(--line); }
+      #lv-notch { position: absolute; left: 109px; top: 16px; width: 90px; height: 10px; border-radius: 5px; background: var(--line); }
+      #lv-p-pic { position: absolute; left: 19px; top: 46px; width: 270px; height: 153px; border-radius: 12px; overflow: hidden; }
+      #lv-p-pic .pic { transform: scale(0.2547); transform-origin: 0 0; }
+      #lv-p-strip { left: 19px; top: 222px; transform: scale(0.5); transform-origin: 0 0; }
+      #lv-p-badge { left: 19px; top: 296px; width: 150px; height: 64px; border-radius: 32px; font-size: 40px; border-width: 4px; }
+      #lv-p-badge .dot { width: 13px; height: 13px; }
+      #lv-p-badge .txt { gap: 10px; }
+      #lv-p-count { left: 19px; top: 386px; font-size: 40px; line-height: 48px; gap: 14px; }
+      #lv-p-count .who { transform: scale(0.88); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="8" data-track-index="0" data-layout-allow-overflow>
+        <div class="glow"></div>
+
+        <div id="lv-neck"></div><div id="lv-foot"></div>
+        <div id="lv-tv">
+          <div id="lv-tv-screen">
+            <div id="lv-t-pic" class="pic">
+              <div class="sun"></div>
+              <div id="lv-t-far" class="pan far"></div>
+              <div id="lv-t-near" class="pan near"></div>
+              <div id="lv-t-dim" class="dim"></div>
+              <div id="lv-t-pz" class="pz"><i></i><i></i></div>
+            </div>
+            <div id="lv-t-count" class="count">
+              <span class="who"></span>
+              <span class="num">12,48<span class="digit"><span id="lv-t-roll" class="roll" data-layout-allow-occlusion></span></span></span>
+            </div>
+            <div class="bar"></div>
+            <div id="lv-t-pp">
+              <div id="lv-t-pause" class="ppl"><span class="ic-pause"><i></i><i></i></span>Pause</div>
+              <div id="lv-t-play" class="ppl"><span class="ic-play"></span>Play</div>
+            </div>
+            <div id="lv-t-strip" class="strip">
+              <div class="win"><div id="lv-t-belt" class="belt"></div><div id="lv-t-veil" class="veil"></div></div>
+              <div class="rail"><div id="lv-t-fill" class="fill"></div></div>
+              <div id="lv-t-head" class="head"></div>
+            </div>
+            <div id="lv-t-badge" class="badge"><div id="lv-t-bf" class="bf"></div><span id="lv-t-txt" class="txt"><span class="dot"></span>LIVE</span></div>
+            <div id="lv-focus"></div>
+          </div>
+        </div>
+
+        <div id="lv-ph">
+          <div id="lv-notch"></div>
+          <div id="lv-p-pic">
+            <div class="pic">
+              <div class="sun"></div>
+              <div id="lv-p-far" class="pan far"></div>
+              <div id="lv-p-near" class="pan near"></div>
+              <div id="lv-p-dim" class="dim"></div>
+              <div id="lv-p-pz" class="pz"><i></i><i></i></div>
+            </div>
+          </div>
+          <div id="lv-p-strip" class="strip">
+            <div class="win"><div id="lv-p-belt" class="belt"></div><div id="lv-p-veil" class="veil"></div></div>
+            <div class="rail"><div id="lv-p-fill" class="fill"></div></div>
+            <div id="lv-p-head" class="head"></div>
+          </div>
+          <div id="lv-p-badge" class="badge"><div id="lv-p-bf" class="bf"></div><span id="lv-p-txt" class="txt"><span class="dot"></span>LIVE</span></div>
+          <div id="lv-p-count" class="count">
+            <span class="who"></span>
+            <span class="num">12,48<span class="digit"><span id="lv-p-roll" class="roll" data-layout-allow-occlusion></span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const SLOT = 68, W = 520, VISIBLE = 10, ARRIVALS = 15;
+      const OFF = W - 56 - (VISIBLE - 1) * SLOT;
+      ["#lv-t-belt", "#lv-p-belt"].forEach((sel) => {
+        const belt = document.querySelector(sel);
+        for (let k = 0; k < VISIBLE + ARRIVALS; k++) {
+          const s = document.createElement("div");
+          s.className = "seg" + (k >= VISIBLE ? " new n" + (k - VISIBLE) : "");
+          s.style.left = OFF + k * SLOT + "px";
+          belt.appendChild(s);
+        }
+      });
+      ["#lv-t-roll", "#lv-p-roll"].forEach((sel) => {
+        document.querySelector(sel).innerHTML = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => "<span data-layout-allow-occlusion>" + d + "</span>").join("");
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      gsap.set(".seg.new", { opacity: 0, y: -60 });
+      gsap.set(".veil", { scaleX: 0 });
+
+      let hx = 0; // playhead offset from the live edge
+      const headTo = (x, at, dur, ease) => {
+        hx = x;
+        tl.to(".head", { x, duration: dur, ease }, at)
+          .to(".fill", { scaleX: (W + x) / W, duration: dur, ease }, at)
+          .to(".veil", { scaleX: -x / W, duration: dur, ease }, at);
+      };
+      const press = (target, at) =>
+        tl.to([target, "#lv-focus"], { scale: 0.93, duration: 0.07, ease: "power2.out" }, at)
+          .to([target, "#lv-focus"], { scale: 1, duration: 0.22, ease: "power3.out" }, at + 0.07);
+
+      const PAUSE = 2.45, LIVE = 5.3, END = 7.88;
+      let paused = false;
+
+      // a new chunk every 0.5 s: the belt makes room, the chunk drops into the last slot
+      for (let i = 0; i < ARRIVALS; i++) {
+        const t = 0.35 + i * 0.5;
+        tl.to(".belt", { x: -(i + 1) * SLOT, duration: 0.4, ease: "power3.out" }, t)
+          .to(".seg.n" + i, { y: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, t + 0.05);
+        // paused: the head is stuck to its chunk, so it rides the belt away from the live edge
+        if (t > PAUSE && t < LIVE) headTo(hx - SLOT, t, 0.4, "power3.out");
+      }
+
+      // the stream picture pans only while playing: one 530px period in total, two for the near layer
+      const playing = PAUSE + (END - LIVE);
+      const v = 530 / playing;
+      tl.to(".far", { x: -v * PAUSE, duration: PAUSE, ease: "none" }, 0)
+        .to(".near", { x: -2 * v * PAUSE, duration: PAUSE, ease: "none" }, 0)
+        .to(".far", { x: -530, duration: END - LIVE, ease: "none" }, LIVE)
+        .to(".near", { x: -1060, duration: END - LIVE, ease: "none" }, LIVE);
+
+      // viewers tick up: the last digit rolls once round the dial
+      for (let i = 1; i <= 10; i++) tl.to(".roll", { yPercent: (-100 / 11) * i, duration: 0.35, ease: "expo.out" }, 0.6 + (i - 1) * 0.72);
+
+      // focus walks left to Pause, pauses the stream
+      tl.to("#lv-focus", { x: -796, duration: 0.5, ease: "expo.out" }, 1.55);
+      press("#lv-t-pp", PAUSE);
+      tl.to("#lv-t-pause", { opacity: 0, duration: 0.07 }, PAUSE + 0.02)
+        .to("#lv-t-play", { opacity: 1, duration: 0.1 }, PAUSE + 0.09)
+        .to(".dim", { opacity: 0.35, duration: 0.3, ease: "power2.out" }, PAUSE)
+        .fromTo(".pz", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: "expo.out" }, PAUSE)
+        .to(".bf", { opacity: 0, duration: 0.25, ease: "power2.out" }, PAUSE + 0.05)
+        .to(".txt", { color: "#fb7185", duration: 0.25, ease: "power2.out" }, PAUSE + 0.05);
+
+      // back right to the hollow LIVE badge; pressing it jumps to the live edge
+      tl.to("#lv-focus", { x: 0, duration: 0.5, ease: "expo.out" }, 4.2);
+      press("#lv-t-badge", LIVE);
+      headTo(0, LIVE + 0.04, 0.55, "expo.out");
+      tl.to(".bf", { opacity: 1, duration: 0.12, ease: "power2.out" }, LIVE + 0.04)
+        .to(".txt", { color: "#0b0c0e", duration: 0.12, ease: "power2.out" }, LIVE + 0.04)
+        .fromTo("#lv-p-badge", { scale: 1 }, { scale: 1.1, duration: 0.1, ease: "power2.out" }, LIVE + 0.04)
+        .to("#lv-p-badge", { scale: 1, duration: 0.35, ease: "power3.out" }, LIVE + 0.14)
+        .to(".pz", { scale: 0.9, opacity: 0, duration: 0.2, ease: "power3.in" }, LIVE)
+        .to(".dim", { opacity: 0, duration: 0.2 }, LIVE)
+        .to("#lv-t-play", { opacity: 0, duration: 0.07 }, LIVE + 0.02)
+        .to("#lv-t-pause", { opacity: 1, duration: 0.1 }, LIVE + 0.09);
+
+      // invisible reset: every chunk and digit looks alike, so snapping back one full cycle changes no pixel
+      tl.set(".belt", { x: 0 }, END)
+        .set(".seg.new", { opacity: 0, y: -60 }, END)
+        .set(".roll", { yPercent: 0 }, END)
+        .set(".far, .near", { x: 0 }, END);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
