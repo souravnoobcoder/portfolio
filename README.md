@@ -19,8 +19,8 @@ npm run preview    # preview the production build locally
 
 ## The screen
 
-The centrepiece is a fixed-focus project browser: the green frame stays in the
-first slot and the row slides under it. It lives in [src/components/Projects.tsx](src/components/Projects.tsx).
+The centrepiece is a TV-style project browser: a green focus frame moves along
+rows of titles and the billboard plays the selected one's clip. It lives in [src/components/Projects.tsx](src/components/Projects.tsx).
 
 ## Edit your content
 

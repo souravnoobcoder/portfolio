@@ -1,4 +1,4 @@
-import { Fragment, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ExternalLink, Github, Pause, Play } from "lucide-react";
 import { openSource, platforms, projects } from "../data/profile";
@@ -212,13 +212,14 @@ function PlatformMatrix() {
  * first slot and the row slides under it, the way RokuFocus does on a real set.
  */
 export function Projects() {
-  const [pos, setPos] = useState<Position>({ row: 0, cols: rows.map(() => 0) });
+  const [pos, setPos] = useState<Position>({ row: 0, cols: rows.map((_, i) => (i === 0 ? 1 : 0)) });
+  // Until the visitor touches the screen it steps to the next title each time a clip ends.
+  const [auto, setAuto] = useState(true);
   const [log, setLog] = useState<string | null>(null);
   const clipAllowed = useSyncExternalStore(watchClipQuery, () => window.matchMedia(clipQuery).matches);
   const [clipPaused, setClipPaused] = useState(false);
   const playClip = clipAllowed && !clipPaused;
   const tabs = useRef<(HTMLButtonElement | null)[][]>(rows.map(() => []));
-  const touch = useRef<{ x: number; y: number } | null>(null);
   const baseId = useId();
   const panelId = `${baseId}-panel`;
   const hintId = `${baseId}-hint`;
@@ -227,12 +228,36 @@ export function Projects() {
   const col = pos.cols[pos.row];
   const selected = rows[pos.row].shows[col];
 
-  const select = (row: number, c: number) =>
+  const select = (row: number, c: number) => {
+    setAuto(false);
     setPos((p) => ({ row, cols: p.cols.map((v, i) => (i === row ? c : v)) }));
+  };
+
+  const advance = () =>
+    setPos((p) => {
+      const last = p.cols[p.row] === rowSizes[p.row] - 1;
+      const row = last ? (p.row + 1) % rows.length : p.row;
+      return { row, cols: p.cols.map((v, i) => (i === row ? (last ? 0 : v + 1) : v)) };
+    });
+
+  // Keeps the selected tile in view sideways. Not scrollIntoView: that would also drag the page to the
+  // screen every time the selection steps on its own.
+  useEffect(() => {
+    const tab = tabs.current[pos.row][col];
+    const scroller = tab?.offsetParent;
+    if (!tab || !scroller) return;
+    const edge = 16;
+    const left = tab.offsetLeft - edge;
+    const right = tab.offsetLeft + tab.offsetWidth + edge;
+    if (left < scroller.scrollLeft) scroller.scrollTo({ left, behavior: "smooth" });
+    else if (right > scroller.scrollLeft + scroller.clientWidth)
+      scroller.scrollTo({ left: right - scroller.clientWidth, behavior: "smooth" });
+  }, [pos.row, col]);
 
   const press = (from: Position, dir: Direction, source: string) => {
     const next = move(from, dir, rowSizes);
     if (!next) return null;
+    setAuto(false);
     setPos(next);
     setLog(
       `${source}  ${rows[next.row].label.toLowerCase()} ${next.cols[next.row] + 1}/${rowSizes[next.row]}`,
@@ -250,18 +275,6 @@ export function Projects() {
     const tab = tabs.current[next.row][next.cols[next.row]];
     tab?.focus({ preventScroll: true });
     tab?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  };
-
-  const onTouchStart = (e: TouchEvent) => {
-    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  };
-  const onTouchEnd = (row: number) => (e: TouchEvent) => {
-    if (!touch.current) return;
-    const dx = e.changedTouches[0].clientX - touch.current.x;
-    const dy = e.changedTouches[0].clientY - touch.current.y;
-    touch.current = null;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    press({ ...pos, row }, dx < 0 ? "right" : "left", dx < 0 ? "swipe left" : "swipe right");
   };
 
   return (
@@ -286,28 +299,24 @@ export function Projects() {
                   <span className="font-semibold text-fg">{r.label}</span>
                   {r.note ? <span className="text-faint">{r.note}</span> : null}
                 </p>
-                <div
+                <motion.div
+                  layoutScroll
                   role="tablist"
                   aria-label={r.label}
                   aria-describedby={hintId}
-                  onTouchStart={onTouchStart}
-                  onTouchEnd={onTouchEnd(ri)}
-                  className="relative ml-[calc(var(--pad)-8px)] touch-pan-y overflow-x-clip py-2 pl-2"
+                  onPointerDown={() => setAuto(false)}
+                  className="relative ml-[calc(var(--pad)-8px)] overflow-x-auto py-2 pl-2 [scrollbar-width:none]"
                 >
                   {ri === pos.row ? (
                     <motion.span
                       layoutId="screen-ring"
                       aria-hidden="true"
                       transition={{ type: "spring", stiffness: 520, damping: 40 }}
-                      className="screen-ring pointer-events-none absolute left-0.5 top-0.5 z-10 h-[calc(var(--tile-w)*0.5625+12px)] w-[calc(var(--tile-w)+12px)] rounded-[10px]"
+                      style={{ left: `calc(2px + ${col} * (var(--tile-w) + var(--gap)))` }}
+                      className="screen-ring pointer-events-none absolute top-0.5 z-10 h-[calc(var(--tile-w)*0.5625+12px)] w-[calc(var(--tile-w)+12px)] rounded-[10px]"
                     />
                   ) : null}
-                  <div
-                    className="flex items-start gap-[var(--gap)] transition-transform duration-300 ease-out"
-                    style={{
-                      transform: `translateX(calc(${-pos.cols[ri]} * (var(--tile-w) + var(--gap))))`,
-                    }}
-                  >
+                  <div className="flex w-max items-start gap-[var(--gap)] pr-[var(--pad)]">
                     {r.shows.map((s, ci) => {
                       const isSelected = ri === pos.row && ci === col;
                       return (
@@ -354,7 +363,7 @@ export function Projects() {
                       );
                     })}
                   </div>
-                </div>
+                </motion.div>
               </div>
             ))}
           </div>
@@ -374,7 +383,8 @@ export function Projects() {
                     src={`/video/${selected.cover}.mp4`}
                     autoPlay
                     muted
-                    loop
+                    loop={!auto}
+                    onEnded={advance}
                     playsInline
                     aria-hidden="true"
                     initial={{ opacity: 0 }}
@@ -403,7 +413,10 @@ export function Projects() {
               {clipAllowed && (
                 <button
                   type="button"
-                  onClick={() => setClipPaused((p) => !p)}
+                  onClick={() => {
+                    setAuto(false);
+                    setClipPaused((p) => !p);
+                  }}
                   aria-label={clipPaused ? "Play cover clips" : "Pause cover clips"}
                   className="absolute bottom-[16%] right-4 rounded-full p-2 text-faint transition-colors hover:text-fg focus-visible:text-fg"
                 >

@@ -2,14 +2,14 @@
 
 ## What it does
 The page is a matte light surface (a wall, a remote's body) and dark appears only as a TV screen set into it.
-The one loud element is that screen: a working project browser with fixed-focus rows, the behaviour of the
-owner's own RokuFocus library. Everything around it is quiet type on the light ground.
+The one loud element is that screen: a working project browser where a green focus frame moves along rows of
+titles, like a TV home screen. Everything around it is quiet type on the light ground.
 
 ## Entry points / file map
 - `src/index.css` — tokens (`@theme`), the `.screen` token override, `.font-display` / `.font-wide`,
   `[data-tile]` lift, `.tv-focus-ring`, `.screen-ring`, the `power-on` load animation.
 - `src/components/Hero.tsx` — name, role, one sentence, Email and Resume. No animation.
-- `src/components/Projects.tsx` — the screen (`#work`): billboard + two fixed-focus rows (client work, open
+- `src/components/Projects.tsx` — the screen (`#work`): billboard + two rows the focus frame moves along (client work, open
   source), key log, colour-key legend; and the static platform matrix under it. `move()` is the D-pad logic.
 - `src/components/ui/KeyLegend.tsx` — the four colour keys (Email, Resume, LinkedIn, GitHub). Used in the
   screen's bottom bar and, large, in `Contact.tsx`.
@@ -42,22 +42,30 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
 
 ## Steps
 1. Load: the screen runs `power-on` once (0.7s). Nothing else animates on load or on scroll.
-2. Click, tap or focus a tile in the screen → it becomes the selection and its row slides so it sits in the
-   first slot, under the green frame. The billboard cross-fades to it.
-3. Arrow keys while a screen tile has focus → `move()`: left/right wrap around the row, up/down change row
+2. The second client project is selected on load. Until the visitor touches the screen (key, click, tap,
+   focus, pause button), the selection steps to the next title each time the billboard clip ends, through
+   both rows and back to the start. This never moves DOM focus or scrolls the page.
+3. Click, tap or focus a tile in the screen → it becomes the selection and the green frame moves to it. The
+   tiles stay where they are; a row only scrolls sideways when the selected tile would be out of view. The
+   billboard cross-fades to it.
+4. Arrow keys while a screen tile has focus → `move()`: left/right wrap around the row, up/down change row
    and each row remembers its column. Past the first or last row the key is not handled, so the page scrolls.
-4. Touch: a horizontal swipe on a row moves it one tile.
-5. The bottom bar logs the last key (`KEYCODE_DPAD_RIGHT  client work 3/5`).
-6. Outside the screen, tiles (hero buttons) get the ink page ring on hover and keyboard focus, and arrow keys
+5. Touch: rows scroll natively; tap a tile to select it.
+6. The bottom bar logs the last key (`KEYCODE_DPAD_RIGHT  client work 3/5`).
+7. Outside the screen, tiles (hero buttons) get the ink page ring on hover and keyboard focus, and arrow keys
    jump to the nearest tile within a 45° cone.
 
 ## What can fail
 - Page ring misaligned: it lives in page coordinates and re-measures on a body `ResizeObserver` and on any
   scroll. Something that moves a page tile with a CSS transform leaves it behind until the next hover/focus.
-- Row slides to the wrong place: the slide is `translateX(-col * (--tile-w + --gap))`. A tile whose width is
-  not exactly `--tile-w`, or a gap that is not `--gap`, drifts the row off the frame.
-- A row scrolls sideways by itself: rows must be `overflow-x: clip`, not `hidden`. A hidden-overflow box is
-  still a scroll container, and focusing a tile inside it scrolls it out from under the transform.
+- Frame lands off its tile: its `left` is `2px + col * (--tile-w + --gap)`. A tile whose width is not exactly
+  `--tile-w`, or a gap that is not `--gap`, drifts it.
+- Frame animates from the wrong place in a scrolled row: the row needs `layoutScroll` so framer-motion
+  accounts for its scroll offset.
+- Page jumps to the screen by itself: the keep-in-view effect must use the row's `scrollTo`, never
+  `scrollIntoView`, because it also runs on the automatic steps.
+- Auto-step never happens: it rides on the clip's `ended` event (`loop` is off while `auto` is on), so there
+  is none where the clip is not rendered (below `sm`, reduced motion, paused).
 - Icons render cropped: headless Chrome will not open a window under 500px wide, so the script renders at 512
   and shrinks with `sips` (macOS only).
 
@@ -88,6 +96,9 @@ owner's own RokuFocus library. Everything around it is quiet type on the light g
   selected one visible). The old version swapped content and the rows below jumped.
 - Don't hide project content behind interaction: the platform matrix repeats every client project's title,
   blurb and platforms as static text, at every width, for readers who never touch the screen.
+- The rows were fixed-focus at first (frame pinned to the first slot, row sliding under it). Passed titles
+  slid out on the left and it read as "no more projects", so the tiles now stay put and the frame moves.
+  Don't bring the sliding row back.
 - Project covers: one hue each, no glows or node graphs; green only as the TV focus frame inside a clip.
   Each clip shows the product's UI being used and ends on its first frame so the loop has no seam.
 - Only the billboard plays a clip, and only at `sm` and up with motion allowed (`clipQuery` in
