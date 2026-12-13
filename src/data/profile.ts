@@ -187,8 +187,9 @@ export const experience: ExperienceItem[] = [
     bullets: [
       "Architected one Jetpack Compose panel SDK for Android TV, Fire TV, and mobile. Partners embed it in their production apps, including two tier-1 US streaming apps with millions of viewers; a third is in progress.",
       "Wrote the SDK's data and business-logic layer in Kotlin Multiplatform, adopted by the iOS, tvOS, and web teams instead of four separate rewrites.",
-      "Led a streaming app's move to Compose Multiplatform: one codebase for Android, Android TV, Fire TV, iOS, and tvOS, with iOS and tvOS in App Store review.",
-      "Integrated subscriptions with StoreKit 2, Google Play Billing, and Amazon IAP, verified server-side. On Play and Amazon: trials, proration, grace periods, and restore. Amazon IAP also ships in several Fire TV apps.",
+      "Led a streaming app's move to Compose Multiplatform: one codebase for Android, Android TV, Fire TV, iOS, and tvOS, all live in their stores.",
+      "Shipped subscriptions on iOS, tvOS, Android mobile, Android TV, and Fire TV with StoreKit 2, Google Play Billing, and Amazon IAP, verified server-side. On Play and Amazon: trials, proration, grace periods, and restore. Amazon IAP also ships in several Fire TV apps.",
+      "Shipped rent and buy (one-time purchases) on Android mobile and Android TV, with offers the team creates and edits in an admin panel, and on Fire TV with a fixed catalogue.",
       "Fixed a black-screen playback failure on Samsung TV by tuning player buffers, unblocking a team that had been stuck on it for two months.",
       "Automated Play and Amazon Appstore releases with Fastlane and GitHub Actions, turning a multi-hour manual release into one command.",
     ],
@@ -247,12 +248,11 @@ export const projects: Project[] = [
     blurb:
       "Moved a streaming app from Jetpack Compose to Compose Multiplatform, so one codebase now ships to Android mobile, Android TV, Fire TV, iOS, and tvOS.",
     platforms: ["Android", "Android TV", "Fire TV", "iOS", "tvOS"],
-    inReview: ["iOS", "tvOS"],
     highlights: [
       "Compose Multiplatform replaced parallel platform builds",
       "Adaptive layouts for phones, tablets, and large screens",
       "Siri Remote swipes drive the same fixed-focus model as Android TV",
-      "iOS and tvOS builds in App Store review",
+      "Live on Google Play, the Amazon Appstore, and the App Store for iOS and tvOS",
     ],
     tags: ["Compose Multiplatform", "Kotlin", "tvOS"],
     cover: "cover-cmp",
@@ -260,11 +260,11 @@ export const projects: Project[] = [
   {
     title: "Subscriptions on Three Stores",
     blurb:
-      "Auto-renewing subscriptions on Google Play, Amazon, and the App Store, with access gated on entitlements the server has verified.",
-    platforms: ["Android", "Fire TV", "iOS", "tvOS"],
-    inReview: ["iOS", "tvOS"],
+      "Auto-renewing subscriptions live on Google Play, Amazon, and the App Store, with access gated on entitlements the server has verified.",
+    platforms: ["Android", "Android TV", "Fire TV", "iOS", "tvOS"],
     highlights: [
-      "StoreKit 2 (App Store builds in review), Google Play Billing, and Amazon IAP behind one interface",
+      "StoreKit 2, Google Play Billing, and Amazon IAP behind one interface, live on iOS, tvOS, Android mobile, Android TV, and Fire TV",
+      "Rent and buy (one-time purchases) live on Android mobile and Android TV, with offers created and edited in an admin panel; on Fire TV with a fixed catalogue",
       "On Play and Amazon: free trials, proration on upgrade and downgrade, grace periods, and restore",
       "Server-side verification with Play RTDN and Amazon RTN / RVS",
       "D-pad-friendly paywall; Amazon IAP shipped in multiple Fire TV apps",
